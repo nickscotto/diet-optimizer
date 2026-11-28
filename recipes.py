@@ -32,7 +32,8 @@ KINDS = [
     ("avocado", r"avocado"),
     ("pickled", r"sauerkraut|kimchi|pickle"),
     ("mushroom", r"mushroom"),
-    ("leafy", r"spinach|kale|lettuce|arugula|chard|collard|romaine"),
+    ("raw_veg", r"cucumber|tomato|lettuce|romaine|arugula|radish|celery|sprouts"),   # eaten raw: roasting turns them to mush
+    ("leafy", r"spinach|kale|chard|collard"),
 ]
 
 STEP = {
@@ -60,6 +61,7 @@ STEP = {
     "avocado": "Slice {x}.",
     "pickled": "Serve {x} on the side.",
     "mushroom": "Slice {x} and sauté until browned, 5–7 minutes.",
+    "raw_veg": "Slice {x} and serve it raw, or toss it in at the end.",
     "leafy": "Wilt {x} in a hot pan with a splash of water or oil for about 2 minutes.",
     "veg": "Steam, roast (425°F / 220°C, 20 minutes) or sauté {x} until tender-crisp.",
     "fruit": "Wash and slice {x}.",
@@ -72,7 +74,7 @@ STEP = {
 
 # Longest cooking first, cold and finishing items last.
 ORDER = ["potato", "grain", "pasta", "oats", "legume", "meat", "poultry", "fish", "tofu", "egg", "veg",
-         "mushroom", "leafy", "bread", "canned_fish", "protein", "starch", "yogurt", "cereal", "whey", "cheese",
+         "mushroom", "leafy", "raw_veg", "bread", "canned_fish", "protein", "starch", "yogurt", "cereal", "whey", "cheese",
          "fruit", "pickled", "avocado", "nuts", "nut_butter", "oil", "fat", "other", "milk", "juice", "drink"]
 
 
@@ -105,13 +107,16 @@ def kind(food):
     return food.get("role", "other")
 
 
-def steps(meal_name, items, seasonings):
+def steps(meal_name, items, seasonings, low_fodmap=False):
     """items need name, grams, kind (see kind()). Returns a list of instruction strings."""
     out = []
     for it in sorted(items, key=lambda it: ORDER.index(it["kind"]) if it["kind"] in ORDER else len(ORDER)):
         grams = int(it["grams"] + 0.5)   # round half up, same as the page
         x = f"{it['name']} ({grams} g{' cooked' if it.get('cooked') else ''})"
-        out.append(STEP.get(it["kind"], STEP["other"]).format(x=x))
+        step = STEP.get(it["kind"], STEP["other"]).format(x=x)
+        if low_fodmap:
+            step = step.replace("with water or milk", "with water or lactose-free milk")
+        out.append(step)
     if items:
         out.append("Put everything on one plate or in one bowl." if meal_name.lower() != "breakfast"
                    else "Combine in a bowl or on a plate.")

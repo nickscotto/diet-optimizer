@@ -315,7 +315,7 @@ def build_plan(req):
         if not_aldi:
             forced = [f"{', '.join(not_aldi)} not used: no named Aldi product on file for {'it' if len(not_aldi) == 1 else 'them'}."] + forced
     used = [(f, float(a.sum())) for f, a in zip(foods, alloc) if a.sum() > 0]
-    day = meals.build(foods, alloc)
+    day = meals.build(foods, alloc, req.low_fodmap, req.diet)
     by_name = {f["name"]: basket.product(f) for f in foods}
     labelled = {f["name"] for f in foods if f.get("from_label")}
     for m in day["meals"]:
@@ -333,7 +333,7 @@ def build_plan(req):
                     "lbm_source": info["lbm_source"], "protein": targets["protein"]},
         "meals": day["meals"], "spread": day["spread"], "basket": grocery,
         "nutrients": optimize.nutrient_rows(totals, targets),
-        "gaps": optimize.data_gaps(used, totals, targets),
+        "gaps": optimize.data_gaps(used, totals, targets, req.diet),
         "liked": [{"fdc_id": f["fdc_id"], "name": f["name"], "description": f["description"],
                    "serving": f"{f['label']} ({f['serving_g']:.0f} g)", "pairs_as": f["epicure"],
                    "used": any(f is g for g, _ in used), "forced": bool(f.get("added"))} for f in liked],

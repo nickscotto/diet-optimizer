@@ -130,6 +130,16 @@ sodium; everything else stays USDA. `build_aldi_labels.py` builds `data/aldi_lab
 - **Copy / download list.** The basket has buttons to copy the shopping list or save it as a .txt file.
 - **Monthly cost.** The basket panel also shows a 30-day basket, in whole packages, assuming one plan every day.
 
+## Meal comfort rules
+
+Soft limits in `planner.py` keep a plan eatable, not only on target for the day: each meal carries 25-42% of the
+calories the plan actually delivers, at least 15% of a meal's calories come from fat (so vitamins A, E and K are
+absorbed), a meal stays near 600 g and under about 45% of the day's fiber goal, and a meal has at most one cooked
+grain base (no oatmeal with quinoa folded in). Low-FODMAP mode limits each borderline food to one Monash serving per
+sitting and charges for stacking several in one meal, swaps garlic and onion seasonings for garlic-infused oil and
+scallion greens, and drops sauces and blends that usually contain them. Cucumber, tomato and lettuce get raw-prep
+steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values for the foods can't show them.
+
 ## Customize (`config.yaml`)
 
 - **profile**: age, height, weight, goal weight, activity, deficit %, optional

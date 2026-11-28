@@ -48,7 +48,7 @@ MISSING_DATA_COST = 0.15  # per tracked nutrient USDA has no value for
 MAIN_G, VEG_G, BASE_G, STARCH_G = 15, 150, 120, 100   # shape of a meal
 MAIN_PTS, VEG_PTS, BASE_PTS, STARCH_PTS = 2.0, 0.2, 0.2, 0.08   # penalty per gram short
 KCAL_SHARE = (0.25, 0.40)
-KCAL_PTS, PROT_DEV_PTS = 0.08, 0.15
+KCAL_PTS, PROT_DEV_PTS = 0.2, 0.15
 MIP_GAP = 0.05
 HARD_MIN = {"sodium"}     # minimums the plan must meet, never traded off (iodized salt makes this always reachable)
 HARD_MARGIN = 1.02        # aimed 2% above the minimum so rounding to whole grams can't land under it
@@ -61,6 +61,16 @@ MAX_PROTEIN_FOODS = 2     # per meal; one main plus at most one more
 MAX_FRUIT_FOODS, MAX_STARCH_FOODS = 2, 2
 # Most of one food in a day, in grams (liked foods have a calorie cap too): stops 1 kg of broccoli.
 DAY_GRAM_CAP = {"veg": 250, "fruit": 300, "fat": 60, "other": 150, "protein": 450, "drink": 500}
+# Per-meal comfort limits, all soft: a lopsided day, a fat-free lunch, or a 1.8 lb plate costs points.
+KCAL_SHARE_OF_DAY = (0.25, 0.42)   # each meal's share of the calories the plan actually delivers (not just the target)
+MEAL_FAT_SHARE = 0.15              # a meal gets at least this share of its calories from fat (absorbs vitamins A, E, K)
+MEAL_FAT_PTS = 0.5                 # penalty per gram of fat short
+MEAL_FIBER_FRAC, MEAL_FIBER_MIN_G = 0.45, 14   # most fiber in one meal: this share of the day's goal, never under 14 g
+MEAL_FIBER_PTS = 0.4               # per gram over
+MEAL_G_SOFT, MEAL_G_PTS = 600, 0.02   # a plate heavier than this (grams as weighed) costs per extra gram
+BASE_KINDS = {"oats", "grain", "pasta", "cereal"}   # one cooked-grain base per meal: not oatmeal with quinoa folded in
+FODMAP_STACK, FODMAP_STACK_MAX, FODMAP_STACK_PTS = 1.5, 3.0, 10.0   # low FODMAP: a meal's sum of (grams / per-sitting limit) is free to 1.5,
+# costs 10 points per extra full serving above that, and never passes 3.0 (it can happen when protein is hard to reach)
 LEUCINE_PTS = 0.0008      # penalty per mg of leucine a meal falls short of aminos.MEAL_LEUCINE_MG (2.5 g = 2 points)
 MIN_UNITS = {"protein": 2, "starch": 2, "fruit": 2}   # smallest portion, in half-servings (others: 1);
 # a food can override with its own `min_units` (liked foods use 1: any amount is welcome)
@@ -99,6 +109,9 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     kind = [recipes.kind(f) for f in foods]
     P_goal = targets["protein"].get("push", targets["protein"]["goal"])
     K_goal = targets["energy"]["goal"]
+    fiber = np.array([f["per_serving"].get("fiber", 0.0) * step for f in foods])
+    fat = np.array([f["per_serving"].get("fat", 0.0) * step for f in foods])
+    fiber_cap = max(MEAL_FIBER_MIN_G, MEAL_FIBER_FRAC * targets.get("fiber", {}).get("goal", 0))
 
     def tier_value(t, tier):
         return t["goal"] * OVER_FACTOR if tier == "over" else t[tier]
@@ -107,18 +120,20 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
              if (tier in targets[k] and tier != "over")
              or (tier == "over" and "goal" in targets[k] and "push" not in targets[k] and k not in BODY_KEYS)]
     # variable layout
+    SL = 13
     U, Y = 0, n * M
     W = 2 * n * M
     T = W + n
-    S = T + len(tiers)                    # per-meal structure slacks, 9 each
+    S = T + len(tiers)                    # per-meal structure slacks, SL each
     whole = [i for i, f in enumerate(foods) if f.get("whole")]    # foods that come in whole servings (eggs): u = q / step, q integer
-    Q0 = S + 9 * M
+    Q0 = S + SL * M
     n_vars = Q0 + len(whole) * M
     q = lambda k, m: Q0 + k * M + m
     u = lambda i, m: U + i * M + m
     y = lambda i, m: Y + i * M + m
-    s = lambda m, k: S + m * 9 + k        # 0 main, 1 veg, 2 base, 3 starch, 4 kcal low, 5 kcal high, 6/7 protein dev, 8 leucine low
+    s = lambda m, k: S + m * SL + k       # 0 main, 1 veg, 2 base, 3 starch, 4 kcal low, 5 kcal high, 6/7 protein dev, 8 leucine low, 9 fat low, 10 fiber high, 11 weight high, 12 FODMAP stack
 
+    stack_slack = []
     clash = [] if relax else _clashes(foods) + _juice_clashes(foods)
     slack_cost = np.zeros(n_vars)
     rows, lo, hi = [], [], []
@@ -155,7 +170,10 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         add([(y(i, m), 1) for m in range(M)] + [(W + i, -1)], 0, np.inf)
         for m in range(M):
             add([(u(i, m), 1), (y(i, m), -cap[i])], -np.inf, 0)
-            add([(u(i, m), 1), (y(i, m), -foods[i].get("min_units", MIN_UNITS.get(role[i], 1)))], 0, np.inf)
+            floor = foods[i].get("min_units", MIN_UNITS.get(role[i], 1))
+            if foods[i].get("fodmap_g"):   # the per-sitting limit can sit below the usual smallest portion
+                floor = min(floor, foods[i]["fodmap_g"] / foods[i]["serving_g"] / step)
+            add([(u(i, m), 1), (y(i, m), -floor)], 0, np.inf)
             add([(y(i, m), 1), (W + i, -1)], -np.inf, 0)
             slack_cost[y(i, m)] = foods[i]["fit"][m]
     if max_foods:
@@ -172,11 +190,14 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         add([(y(i, m), 1) for i in real if role[i] == "starch"], 0, MAX_STARCH_FOODS + extra)
         same = {}   # two tofus, two bean dishes or two oils in one meal read as a mistake
         for i in real:
-            if kind[i] != role[i]:
+            if kind[i] != role[i] and kind[i] != "raw_veg":
                 same.setdefault((kind[i], role[i]), []).append(i)
         for group in same.values():
             if len(group) > 1:
                 add([(y(i, m), 1) for i in group], 0, 1 + extra)
+        bases = [i for i in real if kind[i] in BASE_KINDS]
+        if len(bases) > 1:
+            add([(y(i, m), 1) for i in bases], 0, 1 + extra)
         if not relax:   # foods the recipe data says don't go together (oats and mushrooms) never share a meal
             for i, j in clash:
                 if foods[i]["allowed"][m] and foods[j]["allowed"][m]:
@@ -187,6 +208,23 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
             slack_cost[s(m, 8)] = LEUCINE_PTS
         add([(u(i, m), kcal[i]) for i in real] + [(s(m, 4), 1)], K_goal * KCAL_SHARE[0], np.inf)
         add([(u(i, m), kcal[i]) for i in real] + [(s(m, 5), -1)], -np.inf, K_goal * KCAL_SHARE[1])
+        for lim, slack, sign in ((KCAL_SHARE_OF_DAY[0], 4, 1), (KCAL_SHARE_OF_DAY[1], 5, -1)):
+            # this meal's calories against a share of the day's actual calories (not just the target)
+            coefs = [(u(i, m2), (kcal[i] if m2 == m else 0.0) - lim * kcal[i]) for i in real for m2 in range(M)]
+            coefs.append((s(m, slack), 1 if sign > 0 else -1))
+            add(coefs, 0, np.inf) if sign > 0 else add(coefs, -np.inf, 0)
+        # fat: at least MEAL_FAT_SHARE of the meal's calories
+        add([(u(i, m), fat[i] - MEAL_FAT_SHARE / 9 * kcal[i]) for i in real] + [(s(m, 9), 1)], 0, np.inf)
+        slack_cost[s(m, 9)] = MEAL_FAT_PTS
+        add([(u(i, m), fiber[i]) for i in real] + [(s(m, 10), -1)], -np.inf, fiber_cap)
+        slack_cost[s(m, 10)] = MEAL_FIBER_PTS
+        add([(u(i, m), gram[i]) for i in real] + [(s(m, 11), -1)], -np.inf, MEAL_G_SOFT)
+        slack_cost[s(m, 11)] = MEAL_G_PTS
+        fod = [(u(i, m), gram[i] / foods[i]["fodmap_g"]) for i in real if foods[i].get("fodmap_g")]
+        if fod:           # low FODMAP: borderline foods stack, so a meal's shares of their per-sitting limits stay small
+            add(fod + [(s(m, 12), -1)], -np.inf, FODMAP_STACK)
+            stack_slack.append(s(m, 12))
+            slack_cost[s(m, 12)] = FODMAP_STACK_PTS
         if m == 0:   # breakfast: protein from anything, plus a grain or fruit base
             add([(u(i, m), prot[i]) for i in real] + [(s(m, 0), 1)], MAIN_G, np.inf)
             add([(u(i, m), gram[i]) for i in real if role[i] in ("starch", "fruit")] + [(s(m, 2), 1)], BASE_G, np.inf)
@@ -199,6 +237,8 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         slack_cost[s(m, 6)] = slack_cost[s(m, 7)] = PROT_DEV_PTS
 
     lb, ub = np.zeros(n_vars), np.full(n_vars, np.inf)
+    for c in stack_slack:
+        ub[c] = FODMAP_STACK_MAX - FODMAP_STACK
     ub[hard_rows] = 0                      # no slack: a hard minimum can't be traded for anything else
     for i, f in enumerate(foods):
         ub[W + i] = 1
@@ -206,6 +246,8 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
             lb[W + i] = 1
         for m in range(M):
             ub[u(i, m)] = cap[i] if f["allowed"][m] else 0
+            if f.get("fodmap_g"):      # one Monash serving per sitting
+                ub[u(i, m)] = min(ub[u(i, m)], f["fodmap_g"] / f["serving_g"] / step)
             ub[y(i, m)] = 1 if f["allowed"][m] else 0
     for k, i in enumerate(whole):
         for m in range(M):

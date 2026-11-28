@@ -6,13 +6,14 @@ Epicure's recipe pairings rank highest for the meal's ingredients, and
 cooking steps from recipes.py.
 """
 import epicure
+import fodmap
 import recipes
 from roles import MEALS
 
 ROLE_ORDER = {"protein": 0, "starch": 1, "fruit": 2, "veg": 3, "drink": 4, "fat": 5, "other": 6}
 
 
-def build(foods, alloc):
+def build(foods, alloc, low_fodmap=False, diet="omnivore"):
     """alloc[i][m] = servings of foods[i] in meal m."""
     ep = epicure.load()
     spread, meals = [], []
@@ -24,7 +25,7 @@ def build(foods, alloc):
                 continue
             item = _item(f, s)
             (spread if f["role"] == "seasoning" else items).append(item)
-        meals.append(_meal(name, items, ep))
+        meals.append(_meal(name, items, ep, low_fodmap, diet))
     return {"meals": meals, "spread": spread}
 
 
@@ -38,12 +39,14 @@ def _item(f, servings):
             "kcal": f["per_serving"].get("energy", 0.0) * servings}
 
 
-def _meal(name, items, ep):
+def _meal(name, items, ep, low_fodmap=False, diet="omnivore"):
     items.sort(key=lambda it: (ROLE_ORDER.get(it["role"], 9), -it["kcal"]))
     main = [it["name"] for it in items if it["role"] in ("protein", "starch", "fruit", "veg", "drink")][:3]
     title = main[0] if len(main) == 1 else ", ".join(main[:-1]) + " & " + main[-1] if main else ""
-    seasonings = ep.seasonings([it["epicure"] for it in items if it["epicure"]])
+    seasonings = ep.seasonings([it["epicure"] for it in items if it["epicure"]], swaps=fodmap.SEASONING_SWAPS if low_fodmap else None,
+                           exclude=(epicure.FISH_BASED if diet in ("vegan", "vegetarian") else set())
+                           | (fodmap.SEASONING_BAN if low_fodmap else set()))
     return {"name": name.capitalize(), "title": title, "items": items,
             "kcal": sum(it["kcal"] for it in items), "protein": sum(it["protein"] for it in items),
             "leucine_g": sum(it["leucine"] for it in items) / 1000,
-            "seasonings": seasonings, "steps": recipes.steps(name, items, seasonings)}
+            "seasonings": seasonings, "steps": recipes.steps(name, items, seasonings, low_fodmap)}

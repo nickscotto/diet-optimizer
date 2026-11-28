@@ -46,6 +46,8 @@ SEASONINGS = [
     "rice_vinegar", "balsamic_vinegar", "apple_cider_vinegar", "salsa", "hot_sauce",
     "sriracha", "mustard", "soy_sauce", "tamari", "miso", "fish_sauce", "worcestershire_sauce",
 ]
+# Flavorings made from animal products, left out of plans that exclude them.
+FISH_BASED = {"fish_sauce", "worcestershire_sauce"}
 HIGH_SODIUM = {"soy_sauce", "tamari", "miso", "fish_sauce", "worcestershire_sauce",
                "hot_sauce", "sriracha", "salsa", "mustard", "lemon_pepper"}
 SAME_FAMILY = [{"soy_sauce", "tamari"}, {"paprika", "smoked_paprika"},
@@ -156,20 +158,21 @@ class Epicure:
                 return name
         return None
 
-    def seasonings(self, foods, k=4):
-        """Top flavorings for a meal: cosine to the mean of its ingredient vectors."""
+    def seasonings(self, foods, k=4, swaps=None, exclude=()):
+        """Top flavorings for a meal: cosine to the mean of its ingredient vectors.
+        `swaps` maps a flavoring to a replacement label (low FODMAP: garlic becomes garlic-infused oil)."""
         idx = [self.index[f] for f in foods if f in self.index]
         if not idx:
             return []
         centroid = self.vecs[idx].mean(axis=0)
         centroid /= np.linalg.norm(centroid)
         scored = sorted(((float(self.vecs[self.index[s]] @ centroid), s)
-                         for s in SEASONINGS if s in self.index and s not in foods), reverse=True)
+                         for s in SEASONINGS if s in self.index and s not in foods and s not in exclude), reverse=True)
         picked = []
         for score, s in scored:
             if any(s in fam and fam & {p["name"] for p in picked} for fam in SAME_FAMILY):
                 continue
-            picked.append({"name": s, "label": s.replace("_", " "), "score": round(score, 3),
+            picked.append({"name": s, "label": (swaps or {}).get(s, s.replace("_", " ")), "score": round(score, 3),
                            "high_sodium": s in HIGH_SODIUM})
             if len(picked) == k:
                 break
