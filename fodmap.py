@@ -38,7 +38,7 @@ LOW = {
 
 # Seasonings Epicure may suggest that are fructan triggers, and what to say instead.
 SEASONING_SWAPS = {"garlic": "garlic-infused oil", "onion": "scallion greens or chives", "red_onion": "scallion greens or chives",
-                   "shallot": "scallion greens or chives", "scallion": "scallion greens (green part only)"}
+                   "shallot": "scallion greens or chives", "scallion": "scallion greens or chives"}
 
 # Blends and sauces that usually contain garlic or onion (powder, paste): never suggested in low-FODMAP mode.
 SEASONING_BAN = {"sriracha", "hot_sauce", "salsa", "chili_powder", "curry_powder", "garam_masala", "italian_seasoning",

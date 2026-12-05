@@ -35,6 +35,7 @@ import epicure
 import meals
 import optimize
 import planner
+import recipes
 import roles
 import usda
 from nutrients import NUTRIENTS
@@ -164,6 +165,8 @@ def liked_food(item, ep):
     return food
 
 
+SWAP_MIN_SIM = 0.25     # a swap suggestion must be at least this similar (Epicure cosine; unrelated foods average 0.13)
+NOVA_COST = 0.15       # extra food cost per NOVA processing level above 1: ultra-processed foods lose ties to whole foods
 ROTATE_COST = 3.0   # extra food cost for a staple that was in the previous plan (catalog foods from it are left out)
 SEVERITY = {"ok": 0, "below goal": 1, "LOW": 2, "HIGH": 2}
 
@@ -181,6 +184,22 @@ def solve_with_liked(foods, liked, targets, step):
     notes = [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
              f"nutrient coverage or broken a meal's shape."] if left_out else []
     return alloc, totals, notes
+
+
+def swap_hint(dropped, foods, ep, k=2):
+    """" Closest swaps in this plan's pool: A, B." for foods that were left out, by Epicure similarity among foods
+    of the same role (a protein is swapped for a protein), or "" when nothing is close."""
+    taken = {aldi.type_of(f) for f in dropped}
+    picks = []
+    for f in dropped:
+        if not f.get("epicure"):
+            continue
+        pool = {g["epicure"]: g for g in foods if g.get("epicure") and g.get("role") == f.get("role")
+                and aldi.type_of(g) not in taken and g["epicure"] != f["epicure"]}
+        for name, sim in ep.neighbors(f["epicure"], allowed=pool, k=k):
+            if sim >= SWAP_MIN_SIM and recipes.display_name(pool[name]["name"]) not in picks:
+                picks.append(recipes.display_name(pool[name]["name"]))
+    return f" Closest swaps in this plan's pool: {', '.join(picks[:3])}." if picks else ""
 
 
 # ----------------------------------------------------------------- routes ---
@@ -258,7 +277,8 @@ def build_plan(req):
         liked = [liked_food(item, ep) for item in req.liked]
     except usda.USDAError as e:
         raise HTTPException(502, str(e))
-    not_aldi = [f["name"] for f in liked if not (aldi.allowed(f) and basket.product(f))]
+    not_aldi_f = [f for f in liked if not (aldi.allowed(f) and basket.product(f))]
+    not_aldi = [f["name"] for f in not_aldi_f]
     liked = [f for f in liked if aldi.allowed(f) and basket.product(f)]
     try:
         disliked = [liked_food(item, ep) for item in req.disliked if item.fdc_id]
@@ -266,13 +286,17 @@ def build_plan(req):
         raise HTTPException(502, str(e))
     hated = {aldi.type_of(f) for f in disliked} | {d.type for d in req.disliked if d.type}
     hated -= {None}      # a dislike removes every food of that Aldi type
-    disliked_away = [f["name"] for f in liked if aldi.type_of(f) in hated]
+    disliked_f = [f for f in liked if aldi.type_of(f) in hated]
+    disliked_away = [f["name"] for f in disliked_f]
     liked = [f for f in liked if aldi.type_of(f) not in hated]
     excluded = DIET_EXCLUDES[req.diet] | set(req.avoid)
-    avoided = [f["name"] for f in liked if excluded & set(f["contains"])]
+    avoided_f = [f for f in liked if excluded & set(f["contains"])]
+    avoided = [f["name"] for f in avoided_f]
     liked = [f for f in liked if not excluded & set(f["contains"])]
     if req.low_fodmap:
-        dropped = [f["name"] for f in liked if not fodmap.allowed(f)]
+        dropped_f = [f for f in liked if not fodmap.allowed(f)]
+        dropped = [f["name"] for f in dropped_f]
+        avoided_f += dropped_f
         liked = fodmap.apply(liked)
         if dropped:
             avoided += dropped
@@ -300,6 +324,10 @@ def build_plan(req):
     for f in foods:
         if aldi.type_of(f) == "eggs":
             f["whole"] = True                # eggs come in whole eggs
+    for f in foods:
+        level = ep.nova(f.get("epicure"))
+        if level and level > 1:
+            f["cost"] = f.get("cost", 1.0) + NOVA_COST * (level - 1)
     labels.apply(foods)                  # Aldi label numbers where the product has them
     if req.low_cost:
         fallback = basket.median_per_gram()
@@ -310,10 +338,11 @@ def build_plan(req):
         alloc, totals, forced = solve_with_liked(foods, liked, targets, step)
         if avoided:
             forced = [f"{', '.join(avoided)} not used: on your avoid list." if not req.low_fodmap else f"{', '.join(avoided)} not used: on your avoid list or not rated low FODMAP."] + forced
+            forced[0] += swap_hint(avoided_f, foods, ep)
         if disliked_away:
-            forced = [f"{', '.join(disliked_away)} not used: on your dislike list."] + forced
+            forced = [f"{', '.join(disliked_away)} not used: on your dislike list." + swap_hint(disliked_f, foods, ep)] + forced
         if not_aldi:
-            forced = [f"{', '.join(not_aldi)} not used: no named Aldi product on file for {'it' if len(not_aldi) == 1 else 'them'}."] + forced
+            forced = [f"{', '.join(not_aldi)} not used: no named Aldi product on file for {'it' if len(not_aldi) == 1 else 'them'}." + swap_hint(not_aldi_f, foods, ep)] + forced
     used = [(f, float(a.sum())) for f, a in zip(foods, alloc) if a.sum() > 0]
     day = meals.build(foods, alloc, req.low_fodmap, req.diet)
     by_name = {f["name"]: basket.product(f) for f in foods}

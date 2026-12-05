@@ -40,13 +40,17 @@ def _item(f, servings):
 
 
 def _meal(name, items, ep, low_fodmap=False, diet="omnivore"):
+    # breakfast foods (eggs, oats, yogurt) lean toward whichever cuisine bakes most, which says nothing about the meal
+    cuisine = None if name == "breakfast" else ep.meal_cuisine([(it["epicure"], it["kcal"]) for it in items if it["epicure"]])
     items.sort(key=lambda it: (ROLE_ORDER.get(it["role"], 9), -it["kcal"]))
     main = [it["name"] for it in items if it["role"] in ("protein", "starch", "fruit", "veg", "drink")][:3]
     title = main[0] if len(main) == 1 else ", ".join(main[:-1]) + " & " + main[-1] if main else ""
+    if cuisine and title:
+        title = f"{epicure.CUISINE_LABEL[cuisine]}: {title}"
     seasonings = ep.seasonings([it["epicure"] for it in items if it["epicure"]], swaps=fodmap.SEASONING_SWAPS if low_fodmap else None,
                            exclude=(epicure.FISH_BASED if diet in ("vegan", "vegetarian") else set())
-                           | (fodmap.SEASONING_BAN if low_fodmap else set()))
-    return {"name": name.capitalize(), "title": title, "items": items,
+                           | (fodmap.SEASONING_BAN if low_fodmap else set()), cuisine=cuisine, diet=diet)
+    return {"name": name.capitalize(), "title": title, "cuisine": cuisine, "items": items,
             "kcal": sum(it["kcal"] for it in items), "protein": sum(it["protein"] for it in items),
             "leucine_g": sum(it["leucine"] for it in items) / 1000,
             "seasonings": seasonings, "steps": recipes.steps(name, items, seasonings, low_fodmap)}

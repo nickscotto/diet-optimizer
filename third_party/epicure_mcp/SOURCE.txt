@@ -1,0 +1,5 @@
+https://github.com/KAIKAKU-AI/epicure-mcp
+commit a0f35bcfc152cd88b84b6bede42928dc3b053482
+Modules: config.py, data_loader.py, matcher.py, geometry.py, pairings.py
+Data: embeddings.csv, ingredient_list.csv, ingredient_tags.csv, consolidated_nodes.csv, supervised_directions.npz, factor_dirs_ica_n20.npy, factor_labels_ica_cooc.json, mode_explorer_cooc.json, mode_poles_cooc.npy
+Unmodified copies. Fetched by vendor_epicure.py.

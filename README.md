@@ -53,7 +53,7 @@ The command-line version still works: `python fetch_foods.py` then
 - **Pairing.** Two foods never share a meal if the Epicure recipe data scores
   them below 0.075 (oats and mushroom, for example). `roles.py` decides each
   food's role and which meals fit it, using the
-  [Epicure-Cooc](https://huggingface.co/Kaikaku/epicure-cooc) embeddings.
+  [Epicure](https://huggingface.co/Kaikaku/epicure-cooc) embeddings.
 - **Liked foods.** Foods you add with the heart are a small tie-breaker only.
   Nutrient targets come first, so a liked food is left out if using it would
   cost coverage. The notes say which ones were left out.
@@ -130,6 +130,16 @@ sodium; everything else stays USDA. `build_aldi_labels.py` builds `data/aldi_lab
 - **Copy / download list.** The basket has buttons to copy the shopping list or save it as a .txt file.
 - **Monthly cost.** The basket panel also shows a 30-day basket, in whole packages, assuming one plan every day.
 
+## Epicure
+
+`epicure.py` runs the epicure-mcp engine in process (vendored, so no server, network or rate limit). It supplies:
+pair bans (cosine under 0.075), breakfast-versus-dinner fit (cluster labels), food groups, the vegan and vegetarian
+tags that filter seasonings, a cuisine for each lunch and dinner (the 8 cuisine directions, by calories; a meal is
+named only when one clearly leads), seasonings scored on meal fit plus fit to that cuisine, and nearest-food
+swap suggestions when a food you liked is left out ("Closest swaps in this plan's pool"). Ultra-processed foods
+(NOVA 3-4) cost slightly more in the solver, as a tie-breaker. After updating the vendored commit, check that every
+`epicure:` name in `config.yaml` and `data/catalog.json` still resolves.
+
 ## Meal comfort rules
 
 Soft limits in `planner.py` keep a plan eatable, not only on target for the day: each meal carries 25-42% of the
@@ -162,7 +172,8 @@ steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values
 | `planner.py` | The solver: foods, portions, meals, clash rules, speed-ups |
 | `optimize.py` | Targets from your stats, body fat from waist, command-line plan |
 | `roles.py` | Food roles and which meals suit each, from Epicure |
-| `epicure.py` | Loads the Epicure embeddings and food pairing scores |
+| `epicure.py` | Epicure adapter: pairing scores, sweet/savory, cuisines, NOVA, vegan tags, seasonings, nearest foods |
+| `third_party/epicure_mcp/`, `vendor_epicure.py` | The vendored [epicure-mcp](https://github.com/KAIKAKU-AI/epicure-mcp) engine and data (MIT, pinned commit); the script re-fetches it |
 | `meals.py` | Turns the solution into breakfast, lunch and dinner |
 | `recipes.py` | Recipe-style serving and food-kind rules |
 | `catalog.py` | Built-in food catalog, Aldi filter and shortlist |
@@ -178,7 +189,7 @@ steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values
 | `usda.py`, `fetch_foods.py` | USDA FoodData Central API and the staple cache |
 
 Everything in `data/` is generated or downloaded: USDA caches, the catalog,
-contaminant values, Epicure files, and the Aldi name lists.
+contaminant values and the Aldi name lists. The Epicure data is in `third_party/` and loads with no network.
 
 ## Notes
 

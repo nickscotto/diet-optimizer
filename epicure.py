@@ -1,33 +1,37 @@
-"""Recipe-pairing scores from the Epicure-Cooc ingredient embeddings.
+"""Recipe-pairing scores from the Epicure ingredient embeddings, via the vendored epicure-mcp engine.
 
-Epicure-Cooc (Radzikowski & Chen 2026, arXiv:2605.22391, CC BY 4.0) gives a
-300-d vector to each of 1,790 ingredients, learned from which ingredients
-co-occur in 4.14M recipes. Cosine similarity answers "what do people cook
-this with", which is what grouping foods into meals and picking seasonings
-needs. There are no recipes or quantities in it.
+Epicure (Radzikowski & Chen 2026, arXiv:2605.22391, CC BY 4.0; engine by KAIKAKU-AI, MIT, in
+third_party/epicure_mcp) gives a 300-d vector to each of 1,790 ingredients, learned from which ingredients
+co-occur in 4.14M recipes. Cosine similarity answers "what do people cook this with", which is what grouping
+foods into meals and picking seasonings needs. There are no recipes or quantities in it.
 
-The CSV (~5 MB) and the model repo's mode atlas (labeled ingredient clusters,
-1.2 MB) are downloaded once from Hugging Face and cached under data/.
+The bundle also carries per-ingredient tags (vegan, vegetarian, NOVA processing level, food group, home
+cuisine), 8 cuisine directions, flavour and nutrient directions, and labeled clusters ("modes"). The mode
+atlas is what tells breakfast foods from dinner foods: clusters labeled "Sweet baking and dessert ingredients"
+(eggs, oats, yogurt, bananas) or "Savory meal components" (salmon, lentils, vegetables).
 
-The mode atlas is what tells breakfast foods from dinner foods: the clusters
-carry labels like "Sweet baking and dessert ingredients" (eggs, oats, yogurt,
-bananas) or "Savory meal components" (salmon, lentils, vegetables).
+Everything loads from the vendored data, in process, with no network.
 """
-import json
-import csv
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import requests
 
 HERE = Path(__file__).parent
-CSV_URL = ("https://huggingface.co/datasets/Kaikaku/epicure-corpus-resources/"
-           "resolve/main/data/epicure_cooc.csv")
-CACHE = HERE / "data" / "epicure_cooc.npz"
-MODES_URL = "https://huggingface.co/Kaikaku/epicure-cooc/resolve/main/modes.json"
-MODES_CACHE = HERE / "data" / "epicure_modes.json"
+DATA_DIR = HERE / "third_party" / "epicure_mcp" / "data"
+os.environ.setdefault("EPICURE_DATA_DIR", str(DATA_DIR))   # before the engine's first get_bundle()
+
+from third_party.epicure_mcp import data_loader  # noqa: E402
+
+CUISINE_MIN_Z, CUISINE_MIN_GAP = 0.35, 0.15   # a meal gets a cuisine name when it leans this far (in std devs) and clearly beats the runner-up
+CUISINE_SEASONING_W = 0.04    # seasoning score bonus per std dev of lean toward the meal's cuisine (cosine scores span about 0.2-0.6)
+CUISINE_LABEL = {"Japanese": "Japanese", "East_Asian": "East Asian", "Southeast_Asian": "Southeast Asian",
+                 "South_Asian": "South Asian", "Latin_American": "Latin American", "Mediterranean": "Mediterranean",
+                 "Eastern_European": "Eastern European", "Western_Atlantic": "Western"}
+CUISINES = ["Japanese", "East_Asian", "Southeast_Asian", "South_Asian", "Latin_American", "Mediterranean",
+            "Eastern_European", "Western_Atlantic"]
 
 # Cluster-label words. Only the emergent factor clusters (F_*) and food-group
 # clusters (fg_*) are used; the sensory/USDA clusters have unrelated labels.
@@ -62,37 +66,22 @@ ALIASES = {"peppers, sweet": "bell_pepper", "peppers, hot chili": "chili_pepper"
            "cereals, oats": "oat", "beef, ground": "ground_beef", "yogurt, greek": "greek_yogurt"}
 
 
-def _download():
-    CACHE.parent.mkdir(exist_ok=True)
-    r = requests.get(CSV_URL, timeout=120)
-    r.raise_for_status()
-    rows = list(csv.reader(r.text.splitlines()))
-    names = [row[1] for row in rows[1:]]
-    vecs = np.array([[float(x) for x in row[2:]] for row in rows[1:]], dtype=np.float32)
-    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
-    np.savez_compressed(CACHE, names=np.array(names), vecs=vecs.astype(np.float16))
-
-
-def _download_modes():
-    CACHE.parent.mkdir(exist_ok=True)
-    r = requests.get(MODES_URL, timeout=120)
-    r.raise_for_status()
-    slim = [{"id": m["mode_id"], "property": m["property"], "label": m["label"], "members": m["members"]}
-            for m in r.json() if m["property"].startswith(("F_", "fg_"))]
-    MODES_CACHE.write_text(json.dumps(slim), encoding="utf-8")
-
-
 class Epicure:
     def __init__(self):
-        if not CACHE.exists():
-            _download()
-        if not MODES_CACHE.exists():
-            _download_modes()
-        self._modes = json.loads(MODES_CACHE.read_text(encoding="utf-8"))
-        data = np.load(CACHE)
-        self.names = [str(n) for n in data["names"]]
-        self.vecs = data["vecs"].astype(np.float32)
-        self.index = {n: i for i, n in enumerate(self.names)}
+        self.bundle = bundle = data_loader.get_bundle()
+        ing = bundle.ingredients
+        self.names = [str(n) for n in ing.names]
+        self.vecs = ing.normed
+        self.index = dict(ing.name_to_row)
+        # the labeled clusters that say sweet/savory and food group (F_* factor clusters, fg_* food groups)
+        self._modes = [{"label": m.label, "property": m.property, "members": set(m.member_names)}
+                       for prop, modes in bundle.modes.by_property.items() if prop.startswith(("F_", "fg_"))
+                       for m in modes]
+        sims = self.vecs @ self.vecs.T
+        self._pair_sorted = np.sort(sims[np.triu_indices(len(self.names), 1)])   # every pair's cosine, for percentiles
+        self._cuisine_dirs = np.stack([bundle.directions[c] for c in CUISINES])
+        proj = self.vecs @ self._cuisine_dirs.T                                   # (ingredients, 8)
+        self._cuisine_z = (proj - proj.mean(axis=0)) / proj.std(axis=0)
 
     @lru_cache(maxsize=None)
     def _labels(self, name):
@@ -156,9 +145,75 @@ class Epicure:
         for _, name in sorted(candidates, key=lambda c: -c[0]):
             if name in self.index:
                 return name
+        for words in segments[:2]:                       # the engine's matcher knows spellings and modifiers ("fresh", "dried")
+            hit = self.bundle.matcher.resolve(" ".join(words)) if words else None
+            if hit and hit.name in self.index:
+                return hit.name
         return None
 
-    def seasonings(self, foods, k=4, swaps=None, exclude=()):
+    def _row(self, name):
+        return self.index.get(name)
+
+    def _tag(self, table, name, default=None):
+        row = self._row(name)
+        return default if row is None else table.get(int(self.bundle.ingredients.node_ids[row]), default)
+
+    def is_vegan(self, name):
+        return self._tag(self.bundle.ingredients.is_vegan, name)
+
+    def is_vegetarian(self, name):
+        return self._tag(self.bundle.ingredients.is_vegetarian, name)
+
+    def nova(self, name):
+        """NOVA processing level 1 (whole food) to 4 (ultra-processed), None if the bundle has none."""
+        return self._tag(self.bundle.ingredients.nova_level, name)
+
+    def cuisine_profile(self, name):
+        """How strongly the ingredient leans toward each of the 8 cuisines, in standard deviations (0 = typical)."""
+        row = self._row(name)
+        return None if row is None else dict(zip(CUISINES, (float(x) for x in self._cuisine_z[row])))
+
+    def clash_percentile(self, a, b):
+        """Where the pair's cosine falls among all 1.6M ingredient pairs, 0 to 1; 0.5 when either is unknown."""
+        if a not in self.index or b not in self.index:
+            return 0.5
+        return float(np.searchsorted(self._pair_sorted, self.similarity(a, b)) / len(self._pair_sorted))
+
+    def neighbors(self, name, allowed=None, k=3):
+        """Nearest ingredients to `name`, optionally only among `allowed` names. [(name, cosine)]"""
+        row = self._row(name)
+        if row is None:
+            return []
+        sims = self.vecs @ self.vecs[row]
+        order = np.argsort(-sims)
+        keep = set(allowed) if allowed is not None else None
+        out = []
+        for j in order:
+            n = self.names[j]
+            if j == row or (keep is not None and n not in keep):
+                continue
+            out.append((n, float(sims[j])))
+            if len(out) == k:
+                break
+        return out
+
+    def meal_cuisine(self, weighted):
+        """The cuisine a meal leans toward, from [(epicure name, weight)], or None when no cuisine clearly leads.
+        Weights are calories, so a side of herbs doesn't outvote the main."""
+        total, score = 0.0, np.zeros(len(CUISINES))
+        for name, w in weighted:
+            prof = self.cuisine_profile(name)
+            if prof and w > 0:
+                score += w * np.array([prof[c] for c in CUISINES]); total += w
+        if total <= 0:
+            return None
+        score /= total
+        top = np.argsort(-score)
+        if score[top[0]] >= CUISINE_MIN_Z and score[top[0]] - score[top[1]] >= CUISINE_MIN_GAP:
+            return CUISINES[top[0]]
+        return None
+
+    def seasonings(self, foods, k=4, swaps=None, exclude=(), cuisine=None, diet=None):
         """Top flavorings for a meal: cosine to the mean of its ingredient vectors.
         `swaps` maps a flavoring to a replacement label (low FODMAP: garlic becomes garlic-infused oil)."""
         idx = [self.index[f] for f in foods if f in self.index]
@@ -166,13 +221,27 @@ class Epicure:
             return []
         centroid = self.vecs[idx].mean(axis=0)
         centroid /= np.linalg.norm(centroid)
-        scored = sorted(((float(self.vecs[self.index[s]] @ centroid), s)
-                         for s in SEASONINGS if s in self.index and s not in foods and s not in exclude), reverse=True)
+
+        def allowed(s):
+            if s in foods or s in exclude:
+                return False
+            tag = {"vegan": self.is_vegan, "vegetarian": self.is_vegetarian}.get(diet)
+            return tag is None or tag(s) is not False       # the engine's tags say which flavorings come from animals
+
+        def score(s):
+            fit = float(self.vecs[self.index[s]] @ centroid)
+            prof = self.cuisine_profile(s) if cuisine else None
+            return fit + (CUISINE_SEASONING_W * max(-3.0, min(3.0, prof[cuisine])) if prof else 0.0)
+
+        scored = sorted(((score(s), s) for s in SEASONINGS if s in self.index and allowed(s)), reverse=True)
         picked = []
         for score, s in scored:
             if any(s in fam and fam & {p["name"] for p in picked} for fam in SAME_FAMILY):
                 continue
-            picked.append({"name": s, "label": (swaps or {}).get(s, s.replace("_", " ")), "score": round(score, 3),
+            label = (swaps or {}).get(s, s.replace("_", " "))
+            if any(p["label"] == label for p in picked):     # onion and shallot both become "scallion greens or chives"
+                continue
+            picked.append({"name": s, "label": label, "score": round(score, 3),
                            "high_sodium": s in HIGH_SODIUM})
             if len(picked) == k:
                 break
