@@ -31,6 +31,7 @@ import labels
 import aminos
 import catalog
 import contaminants
+import effort
 import epicure
 import meals
 import optimize
@@ -96,6 +97,7 @@ class PlanRequest(BaseModel):
     rotate: list[str] = Field(default=[], max_length=80)   # foods in the previous plan: use different ones this time
     low_cost: bool = False                                  # prefer the cheapest plan that still meets the targets
     low_fodmap: bool = False                                # only foods rated low FODMAP, with daily caps
+    cooking: Literal["any", "easy", "minimal"] = "any"      # how much cooking the plan may ask for (effort.py); the page's Easy cooking box sends "easy"
     days: int = Field(default=4, ge=1, le=14)               # how many days the grocery basket covers
 
 
@@ -290,11 +292,14 @@ def build_plan(req):
         if f["name"] in req.rotate and not f.get("always"):
             f["cost"] = f.get("cost", 1.0) + ROTATE_COST
     roles.annotate(liked + staples_, ep)
+    effort.apply(liked, req.cooking, keep_ids=liked_ids)     # tags only: the user's own foods always stay
+    staples_, _ = effort.apply(staples_, req.cooking)
     core_ids = {v.get("fdc_id") for v in staple_cache().values()}
     pool = catalog.available(excluded, liked_ids | core_ids, {f["name"] for f in cfg["foods"]} | set(req.rotate), staples_)
     if req.low_fodmap:
         pool = fodmap.apply(pool)
     pool = [f for f in pool if aldi.type_of(f) not in hated]
+    pool, _ = effort.apply(pool, req.cooking)
     extra = catalog.shortlist(pool, targets)
     foods = liked + staples_ + extra
     for f in foods:
@@ -317,12 +322,14 @@ def build_plan(req):
     used = [(f, float(a.sum())) for f, a in zip(foods, alloc) if a.sum() > 0]
     day = meals.build(foods, alloc)
     by_name = {f["name"]: basket.product(f) for f in foods}
+    effort_of = {f["name"]: f.get("effort_label") for f in foods}
     labelled = {f["name"] for f in foods if f.get("from_label")}
     for m in day["meals"]:
         for it in m["items"]:
-            row = by_name.get(it["name"])
+            row = by_name.get(it.get("key", it["name"]))
             it["product"] = row["title"] if row else None
             it["from_label"] = it["name"] in labelled
+            it["effort"] = effort_of.get(it.get("key", it["name"]))
     grocery = basket.build(foods, alloc, req.days)
     month = basket.build(foods, alloc, 30)
     grocery["month"] = {"total": month["total"], "per_day": round(month["total"] / 30, 2)}

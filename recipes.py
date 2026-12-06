@@ -10,7 +10,10 @@ import re
 KINDS = [
     ("egg", r"\begg(?!plant)"),
     ("canned_fish", r"sardine|tuna|anchov|canned.*(?:fish|salmon)|(?:fish|salmon).*canned"),
+    ("ready_chicken", r"rotisserie|chicken.*canned|canned.*chicken"),
+    ("shrimp", r"shrimp|prawn"),
     ("fish", r"salmon|trout|\bfish\b|\bcod\b|tilapia|shrimp|crab|lobster|scallop|haddock|halibut|mackerel"),
+    ("ground_meat", r"(?:beef|pork|turkey|chicken|lamb|bison).*(?:ground|patt)|ground (?:beef|pork|turkey|chicken)"),
     ("poultry", r"chicken|turkey|\bduck\b"),
     ("meat", r"beef|pork|lamb|steak|veal|bison|\bham\b|bacon|venison"),
     ("tofu", r"tofu|tempeh|seitan"),
@@ -32,23 +35,27 @@ KINDS = [
     ("avocado", r"avocado"),
     ("pickled", r"sauerkraut|kimchi|pickle"),
     ("mushroom", r"mushroom"),
+    ("raw_veg", r"carrot|bell pepper|sweet peppers?|cucumber|tomato|lettuce|romaine|arugula|radish|celery|jicama|yambean|sprouted"),
     ("leafy", r"spinach|kale|lettuce|arugula|chard|collard|romaine"),
 ]
 
 STEP = {
     "egg": "Scramble, fry or soft-boil {x} until the whites are set.",
     "canned_fish": "Drain {x} and flake it with a fork.",
-    "fish": "Bake {x} at 400°F (200°C) for 10–15 minutes, or pan-sear, until opaque and it flakes easily.",
-    "poultry": "Bake, grill or pan-sear {x} until cooked through (165°F / 74°C inside), then slice.",
-    "meat": "Grill or pan-sear {x} to your liking (ground meat to 160°F / 71°C) and rest it for 3 minutes.",
-    "tofu": "Press, cube and pan-fry or bake {x} until golden.",
+    "ready_chicken": "Shred or slice {x}; it's already cooked.",
+    "shrimp": "Sauté {x} in a hot pan for 2–3 minutes a side, until pink.",
+    "fish": "Pan-sear {x} for 3–4 minutes a side, until opaque and it flakes easily.",
+    "poultry": "Pan-sear {x} for 6–7 minutes a side, until 165°F (74°C) inside, then slice.",
+    "ground_meat": "Brown {x} in a pan, breaking it up, until no pink remains (160°F / 71°C), about 8 minutes.",
+    "meat": "Pan-sear {x} for 4–5 minutes a side, until 145°F (63°C) inside, then rest it for 3 minutes.",
+    "tofu": "Press, cube and pan-fry {x} until golden, about 8 minutes.",
     "legume": "Warm {x} in a pot or the microwave (rinse first if canned).",
     "oats": "Simmer {x} with water or milk for about 5 minutes, stirring.",
     "pasta": "Boil {x} as the package directs and drain.",
     "grain": "Cook {x} as the package directs (or reheat it if already cooked).",
     "bread": "Toast {x}.",
     "cereal": "Pour {x} into a bowl.",
-    "potato": "Bake {x} at 425°F (220°C) for about 45 minutes, or microwave it until soft.",
+    "potato": "Prick {x} with a fork and microwave it for 5–8 minutes, turning once, until soft.",
     "yogurt": "Spoon {x} into a bowl.",
     "cheese": "Slice, grate or melt {x}.",
     "whey": "Shake or whisk {x} into water or milk until smooth.",
@@ -61,7 +68,8 @@ STEP = {
     "pickled": "Serve {x} on the side.",
     "mushroom": "Slice {x} and sauté until browned, 5–7 minutes.",
     "leafy": "Wilt {x} in a hot pan with a splash of water or oil for about 2 minutes.",
-    "veg": "Steam, roast (425°F / 220°C, 20 minutes) or sauté {x} until tender-crisp.",
+    "raw_veg": "Rinse and slice {x} to eat raw.",
+    "veg": "Microwave {x} covered with a splash of water for 3–4 minutes, until tender-crisp.",
     "fruit": "Wash and slice {x}.",
     "protein": "Cook {x} until done, or heat it through if it is ready to eat.",
     "starch": "Prepare {x} as the package directs.",
@@ -71,9 +79,9 @@ STEP = {
 }
 
 # Longest cooking first, cold and finishing items last.
-ORDER = ["potato", "grain", "pasta", "oats", "legume", "meat", "poultry", "fish", "tofu", "egg", "veg",
-         "mushroom", "leafy", "bread", "canned_fish", "protein", "starch", "yogurt", "cereal", "whey", "cheese",
-         "fruit", "pickled", "avocado", "nuts", "nut_butter", "oil", "fat", "other", "milk", "juice", "drink"]
+ORDER = ["potato", "grain", "pasta", "oats", "legume", "ground_meat", "meat", "poultry", "fish", "shrimp", "tofu",
+         "egg", "veg", "mushroom", "leafy", "bread", "canned_fish", "ready_chicken", "protein", "starch", "yogurt",
+         "cereal", "whey", "cheese", "raw_veg", "fruit", "pickled", "avocado", "nuts", "nut_butter", "oil", "fat", "other", "milk", "juice", "drink"]
 
 
 # Plant foods whose USDA weight is the cooked weight: the step says so, instead of "cook it" with no amount.
@@ -100,6 +108,8 @@ def cooked_basis(food):
 def kind(food):
     text = f"{food.get('name', '')} {food.get('description', '')} {food.get('query', '')}".lower()
     for k, pattern in KINDS:
+        if k == "raw_veg" and re.search(r"cooked|boiled|frozen|sauteed|canned", text):
+            continue   # a frozen or cooked pepper still gets cooked
         if re.search(pattern, text):
             return k
     return food.get("role", "other")
