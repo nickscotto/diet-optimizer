@@ -57,12 +57,11 @@ The command-line version still works: `python fetch_foods.py` then
 - **Cooking effort.** Each food is graded by the Aldi product the grocery list
   buys for it (`effort.py`): no cooking, quick (about 20 minutes), 30-60
   minutes, or 1 hour+ (a turkey breast roast, beef roasts, dried beans from
-  scratch). The Cooking setting picks how much work a plan may ask for:
-  **Easy** (default) leaves out 1 hour+ foods and uses 30-60 minute ones only
-  when they help a lot; **As little as possible** also leaves those out and
-  cooks only where no-cook foods can't meet the targets; **Any** has no
-  preference. Foods you add yourself are always kept. Each meal item shows its
-  grade.
+  scratch). Tick **Easy cooking** to leave out 1 hour+ foods and use 30-60
+  minute ones only when they help a lot. Foods you add yourself are always
+  kept. Each meal item shows its grade. The API also takes
+  `cooking: "minimal"`, which cooks only where no-cook foods can't meet the
+  targets.
 - **Liked foods.** Foods you add with the heart are a small tie-breaker only.
   Nutrient targets come first, so a liked food is left out if using it would
   cost coverage. The notes say which ones were left out.

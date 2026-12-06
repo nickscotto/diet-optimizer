@@ -19,10 +19,12 @@ a default by role:
 The cooking setting turns tiers into planner cost (added to the food's
 `cost`, which the planner weighs per food used) or leaves a tier out:
 
-  any      no preference (the planner as it was before this setting)
+  any      no preference (the default, and the planner as it was before)
   easy     no projects; longer foods only when they earn their place
+           (the page's "Easy cooking" box)
   minimal  as little cooking as possible: no longer foods or projects,
            and quick foods only when no-cook ones can't cover the targets
+           (API only; the page doesn't offer it)
 
 Foods the user added themselves are never dropped or penalized.
 """
@@ -33,7 +35,7 @@ import basket
 
 LABELS = {0: "no cooking", 1: "quick", 2: "30-60 min", 3: "1 h+"}
 MODES = ("any", "easy", "minimal")
-DEFAULT_MODE = "easy"
+DEFAULT_MODE = "any"
 
 # Extra cost per tier, in the planner's per-food units (FOOD_WEIGHT points each), or None = not used.
 TIER_COST = {

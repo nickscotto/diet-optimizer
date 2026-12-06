@@ -97,7 +97,7 @@ class PlanRequest(BaseModel):
     rotate: list[str] = Field(default=[], max_length=80)   # foods in the previous plan: use different ones this time
     low_cost: bool = False                                  # prefer the cheapest plan that still meets the targets
     low_fodmap: bool = False                                # only foods rated low FODMAP, with daily caps
-    cooking: Literal["any", "easy", "minimal"] = "easy"     # how much cooking the plan may ask for (effort.py)
+    cooking: Literal["any", "easy", "minimal"] = "any"      # how much cooking the plan may ask for (effort.py); the page's Easy cooking box sends "easy"
     days: int = Field(default=4, ge=1, le=14)               # how many days the grocery basket covers
 
 
