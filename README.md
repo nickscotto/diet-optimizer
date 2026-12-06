@@ -20,8 +20,12 @@ like. It returns portions that hit your nutrient targets.
 6. **Contaminants.** Mercury, cadmium, lead and inorganic arsenic. A soft
    penalty rises as a plan uses more of a daily safety limit (see below).
 
-Targets are soft, so you always get the best plan available, with each
-nutrient marked ok, below goal, LOW or HIGH.
+Most targets are soft, so you get the best plan available, with each
+nutrient marked ok, below goal, LOW or HIGH. Four are hard: calories,
+protein, iron and B12 always land inside their min..max (B12 has no upper
+limit, so only its minimum). If no plan can do that with your settings, you
+get an error instead of a plan, usually from vegan or vegetarian with Low
+FODMAP, which leaves too little B12 or protein.
 
 ## Setup and run
 

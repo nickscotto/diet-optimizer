@@ -52,6 +52,67 @@ KCAL_PTS, PROT_DEV_PTS = 0.08, 0.15
 MIP_GAP = 0.05
 HARD_MIN = {"sodium"}     # minimums the plan must meet, never traded off (iodized salt makes this always reachable)
 HARD_MARGIN = 1.02        # aimed 2% above the minimum so rounding to whole grams can't land under it
+# Kept inside their min..max on every plan, never traded off. A plan that can't do it is an error, not a plan.
+# (B12 has no upper limit, so only its minimum applies.)
+HARD_RANGE = {"energy", "protein", "iron", "vit_b12"}
+HARD_INSET = 0.02         # the solver aims this fraction inside each bound (at most a quarter of the range's width)
+REPAIR_STEPS = 300        # most 1 g nudges spent pulling a rounded plan back inside its ranges
+
+
+class HardRangeError(RuntimeError):
+    """No plan keeps every HARD_RANGE nutrient inside its range."""
+
+
+def _hard_bounds(t):
+    """The (low, high) the solver aims for: a little inside the real min and max."""
+    lo_, hi_ = t.get("min"), t.get("max")
+    width = (hi_ - lo_) if lo_ is not None and hi_ is not None else np.inf
+    lo_in = None if lo_ is None else lo_ + min(HARD_INSET * lo_, width / 4)
+    hi_in = None if hi_ is None else hi_ - min(HARD_INSET * hi_, width / 4)
+    return lo_in, hi_in
+
+
+def _out_of_range(totals, targets):
+    """HARD_RANGE nutrients outside their real min..max, as (key, -1 too low / +1 too high)."""
+    out = []
+    for k in HARD_RANGE & set(targets):
+        t = targets[k]
+        if "min" in t and totals.get(k, 0.0) < t["min"]:
+            out.append((k, -1))
+        elif "max" in t and totals.get(k, 0.0) > t["max"]:
+            out.append((k, 1))
+    return out
+
+
+def _repair(grams, foods, targets, nutrient_keys):
+    """Rounding to whole grams can nudge a total past a bound. Move 1 g at a time, in a meal that already has
+    the food, choosing the food with the most of that nutrient per gram, never pushing another range out."""
+    per_g = np.array([[f["per_serving"].get(k, 0.0) / f["serving_g"] for k in nutrient_keys] for f in foods])
+    col = {k: j for j, k in enumerate(nutrient_keys)}
+    fixed = [bool(f.get("whole")) for f in foods]          # eggs stay whole eggs
+    totals_of = lambda g: dict(zip(nutrient_keys, g.sum(axis=1) @ per_g))
+    for _ in range(REPAIR_STEPS):
+        bad = _out_of_range(totals_of(grams), targets)
+        if not bad:
+            return grams
+        k, direction = bad[0]
+        best = None
+        for i, m in zip(*np.nonzero(grams)):
+            if fixed[i] or per_g[i][col[k]] <= 0:
+                continue
+            delta = -direction                              # too high: take a gram away; too low: add one
+            if delta < 0 and grams[i][m] < 2:
+                continue
+            trial = grams.copy(); trial[i][m] += delta
+            others = [b for b in _out_of_range(totals_of(trial), targets) if b != (k, direction)]
+            if len(others) > len([b for b in bad if b != (k, direction)]):
+                continue                                    # would push another range out
+            if best is None or per_g[i][col[k]] > best[0]:
+                best = (per_g[i][col[k]], i, m, delta)
+        if best is None:
+            break
+        grams[best[1]][best[2]] += best[3]
+    return grams
 DIVE_DROP, DIVE_LOCK = 0.02, 2   # fraction of use below which the dive drops a food; foods locked in per round
 POOL = 24                 # foods the exact solve searches (the rest are screened by the LP first)
 CLASH_BELOW = 0.075       # Epicure cosine under this = the two foods don't go together (oats ~ mushroom is -0.002;
@@ -135,17 +196,21 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         t = targets[k]
         val, w = tier_value(t, tier), t.get("weight", 1.0)
         coefs = [(u(i, m), A[j][i]) for i in range(n) for m in range(M) if A[j][i]]
-        if tier in ("max", "over", "soft1", "soft2"):
+        if tier == "max" and k in HARD_RANGE:
+            hard_rows.append(T + r)                       # no slack: never over
+            add(coefs + [(T + r, -1)], -np.inf, _hard_bounds(t)[1])
+        elif tier in ("max", "over", "soft1", "soft2"):
             add(coefs + [(T + r, -1)], -np.inf, val)
             if tier in SOFT_PENALTY_MULT:    # contaminants: cost per % of the daily limit, from 30% and from 60% of it
                 slack_cost[T + r] = SOFT_PENALTY_MULT[tier] * w * 100.0 / t["max"]
             else:
                 slack_cost[T + r] = (MAX_PENALTY_MULT if tier == "max" else OVER_PENALTY_MULT) * w * 100.0 / val
         else:
-            hard = tier == "min" and k in HARD_MIN
+            hard = tier == "min" and k in HARD_MIN | HARD_RANGE
             if hard:
                 hard_rows.append(T + r)
-            add(coefs + [(T + r, 1)], val * HARD_MARGIN if hard else val, np.inf)
+            low = (_hard_bounds(t)[0] if k in HARD_RANGE else val * HARD_MARGIN) if hard else val
+            add(coefs + [(T + r, 1)], low, np.inf)
             mult = {"goal": GOAL_PENALTY_MULT, "push": PUSH_PENALTY_MULT}.get(tier, 1.0)
             slack_cost[T + r] = mult * w * 100.0 / val
 
@@ -285,9 +350,13 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         x = res2.x
     alloc = np.clip(x[:n * M], 0, None).reshape(n, M) * step
     grams = np.round(alloc * np.array([[f["serving_g"]] for f in foods]))      # whole grams; under 1 g is none
+    grams = _repair(grams, foods, targets, list(NUTRIENTS))
     alloc = grams / np.array([[f["serving_g"]] for f in foods])
     totals = {k: float(sum(f["per_serving"].get(k, 0.0) * alloc[i].sum() for i, f in enumerate(foods)))
               for k in NUTRIENTS}
+    bad = _out_of_range(totals, targets)
+    if bad:      # never hand back a plan outside a hard range
+        raise HardRangeError("Plan left " + ", ".join(f"{k} too {'low' if d < 0 else 'high'}" for k, d in bad))
     return alloc, totals
 
 

@@ -176,8 +176,9 @@ def solve_with_liked(foods, liked, targets, step):
     limit = min(25, 8 + 1.5 * len(liked))
     try:
         alloc, totals = planner.solve_day(foods, targets, step, time_limit=limit)
-    except RuntimeError as e:
-        raise HTTPException(422, str(e))
+    except RuntimeError:
+        raise HTTPException(422, "No plan keeps calories, protein, iron and B12 inside their ranges with these "
+                                 "settings. Try removing an Avoid filter, Low FODMAP, Easy cooking or a food you added.")
     used = {id(f) for f, a in zip(foods, alloc) if a.sum() > 0}
     left_out = [f["name"] for f in liked if id(f) not in used and any(f["allowed"])]
     notes = [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
