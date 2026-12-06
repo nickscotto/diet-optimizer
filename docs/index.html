@@ -189,6 +189,13 @@ footer a { color: inherit; }
         <div class="hint">Uses only foods rated low FODMAP, with daily limits on the borderline ones. Foods you add that aren't rated are left out.</div>
         <label class="check"><input type="checkbox" id="lowcost"> Lowest cost</label>
         <div class="hint">Picks the cheapest foods that still meet your targets, using the Aldi prices on file. Foods without a price count as average.</div>
+        <div style="margin-top:12px"><label for="cooking">Cooking</label>
+          <select id="cooking">
+            <option value="easy">Easy: quick cooking, no roasts</option>
+            <option value="minimal">As little as possible</option>
+            <option value="any">Any: no preference</option>
+          </select></div>
+        <div class="hint">Easy leaves out foods that take an hour or more, like a turkey breast roast, and uses 30-60 minute foods only when they help a lot. Foods you add yourself are always kept.</div>
         <div><label for="days">Grocery basket covers (days)</label><input id="days" type="number" min="1" max="14" step="1" value="4"></div>
       </div>
 
@@ -241,9 +248,10 @@ const n0 = x => Math.round(x).toLocaleString();
 
 const state = Object.assign({
   sex: "male", age: "", ft: "", inch: "", weight: "", waist: "", waistkind: "pants", activity: "moderate",
-  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false,
+  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false, cooking: "easy",
 }, store.get("planner", {}));
 { const lc = document.getElementById("lowcost"); lc.checked = !!state.lowcost; lc.addEventListener("change", () => { state.lowcost = lc.checked; save(); }); }
+{ const ck = document.getElementById("cooking"); ck.value = state.cooking || "easy"; ck.addEventListener("change", () => { state.cooking = ck.value; save(); }); }
 { const fm = document.getElementById("fodmap"); fm.checked = !!state.fodmap; fm.addEventListener("change", () => { state.fodmap = fm.checked; save(); }); }
 
 function save() { store.set("planner", state); }
@@ -350,7 +358,7 @@ $("#form").addEventListener("submit", async e => {
       sex: state.sex, age: +state.age, height_in: (+state.ft) * 12 + (+state.inch || 0), weight_lb: +state.weight,
       waist_in: !womensSize() && state.waist ? +state.waist : null, pant_size: womensSize() && state.pant !== undefined && state.pant !== "" ? +state.pant : null, waist_kind: state.waistkind, activity: state.activity, deficit_pct: +state.deficit,
     },
-    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
+    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, cooking: state.cooking || "easy", liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
     rotate: again ? rotate : [],
     days: Math.min(14, Math.max(1, Math.round(+$("#days").value) || 4)),
   };
@@ -388,7 +396,7 @@ function render(d) {
       <h3>${esc(m.title || "—")}</h3>
       <div class="macro">${n0(m.kcal)} kcal · ${n0(m.protein)} g protein · ${m.leucine_g.toFixed(1)} g leucine</div>
       <ul>${m.items.map(it => `<li><span>${it.liked ? '<span class="heart" title="You like this">♥</span> ' : ""}${esc(it.name)}</span>
-        <span class="amt">${n0(it.grams)} g<br><small>about ${+it.servings.toFixed(1)} × ${esc(it.label)}</small></span></li>`).join("")}</ul>
+        <span class="amt">${n0(it.grams)} g<br><small>about ${+it.servings.toFixed(1)} × ${esc(it.label)}${it.effort ? ` · ${esc(it.effort)}` : ""}</small></span></li>`).join("")}</ul>
       ${m.steps && m.steps.length ? `<details class="how" open><summary>How to make it</summary><ol>${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>` : ""}
       ${m.seasonings.length ? `<div class="season"><label>Season with</label><div class="chips">${m.seasonings.map(s =>
         `<span class="chip">${esc(s.label)}${s.high_sodium ? ' <span class="salty">salty</span>' : ""}</span>`).join("")}</div></div>` : ""}
