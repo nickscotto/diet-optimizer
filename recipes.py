@@ -8,6 +8,7 @@ import re
 
 # (kind, pattern on "name description"), first match wins.
 KINDS = [
+    ("pasta", r"pasta|spaghetti|macaroni|noodle"),     # before egg: "noodles, egg" is pasta
     ("egg", r"\begg(?!plant)"),
     ("canned_fish", r"sardine|tuna|anchov|canned.*(?:fish|salmon)|(?:fish|salmon).*canned"),
     ("ready_chicken", r"rotisserie|chicken.*canned|canned.*chicken"),
@@ -17,11 +18,11 @@ KINDS = [
     ("poultry", r"chicken|turkey|\bduck\b"),
     ("meat", r"beef|pork|lamb|steak|veal|bison|\bham\b|bacon|venison"),
     ("tofu", r"tofu|tempeh|seitan"),
+    ("hummus", r"hummus"),
     ("legume", r"lentil|bean|chickpea|garbanzo|edamame|\bpeas?\b|cowpea|pigeonpea|dal\b"),
     ("oats", r"\boats?\b|oatmeal"),
-    ("pasta", r"pasta|spaghetti|macaroni|noodle"),
     ("grain", r"\brice\b|quinoa|barley|couscous|bulgur|farro|millet|buckwheat|grits|polenta"),
-    ("bread", r"bread|bagel|tortilla|toast|muffin|\bpita\b"),
+    ("bread", r"bread|bagel|tortilla|\btoast\b|muffin|\bpita\b"),
     ("cereal", r"cereal|cheerios|granola|muesli"),
     ("potato", r"potato|\byam\b"),
     ("yogurt", r"yogurt|yoghurt|kefir|cottage"),
@@ -30,8 +31,8 @@ KINDS = [
     ("juice", r"juice"),
     ("milk", r"\bmilk\b|soymilk"),
     ("nut_butter", r"(?:peanut|almond|nut|seed) butter"),
+    ("oil", r"\boil\b|olive|\bghee\b|\bbutter\b"),
     ("nuts", r"\bnuts?\b|peanut|almond|walnut|cashew|pistachio|pecan|hazelnut|macadamia|seeds?\b"),
-    ("oil", r"\boil\b|olive|\bbutter\b|\bghee\b"),
     ("avocado", r"avocado"),
     ("pickled", r"sauerkraut|kimchi|pickle"),
     ("mushroom", r"mushroom"),
@@ -63,6 +64,7 @@ STEP = {
     "milk": "Pour {x}.",
     "nut_butter": "Spread or stir in {x}.",
     "nuts": "Sprinkle {x} on top.",
+    "hummus": "Serve {x} as a dip or spread.",
     "oil": "Use {x} to cook the vegetables or drizzle on top.",
     "avocado": "Slice {x}.",
     "pickled": "Serve {x} on the side.",
@@ -81,7 +83,7 @@ STEP = {
 # Longest cooking first, cold and finishing items last.
 ORDER = ["potato", "grain", "pasta", "oats", "legume", "ground_meat", "meat", "poultry", "fish", "shrimp", "tofu",
          "egg", "veg", "mushroom", "leafy", "bread", "canned_fish", "ready_chicken", "protein", "starch", "yogurt",
-         "cereal", "whey", "cheese", "raw_veg", "fruit", "pickled", "avocado", "nuts", "nut_butter", "oil", "fat", "other", "milk", "juice", "drink"]
+         "cereal", "whey", "cheese", "hummus", "raw_veg", "fruit", "pickled", "avocado", "nuts", "nut_butter", "oil", "fat", "other", "milk", "juice", "drink"]
 
 
 # Plant foods whose USDA weight is the cooked weight: the step says so, instead of "cook it" with no amount.

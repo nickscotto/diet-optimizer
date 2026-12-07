@@ -27,6 +27,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 import aminos
 import epicure
+import formats
 import recipes
 from nutrients import CONTAMINANT_KEYS
 from roles import MEALS
@@ -195,7 +196,13 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     S = T + len(tiers)                    # per-meal structure slacks, 9 each
     whole = [i for i, f in enumerate(foods) if f.get("whole")]    # foods that come in whole servings (eggs): u = q / step, q integer
     Q0 = S + 9 * M
-    n_vars = Q0 + len(whole) * M
+    F0 = Q0 + len(whole) * M
+    fmts = [formats.for_meal(m) for m in range(M)]
+    n_vars = F0 + sum(len(x) for x in fmts)
+    fidx = {}
+    for m in range(M):
+        for f in fmts[m]:
+            fidx[m, f.name] = F0 + len(fidx)
     q = lambda k, m: Q0 + k * M + m
     u = lambda i, m: U + i * M + m
     y = lambda i, m: Y + i * M + m
@@ -255,6 +262,21 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     if max_foods:
         add([(W + i, 1) for i in range(n) if not seasoning[i]], 0, max_foods)
 
+    # --- meal formats: each meal is exactly one format; its foods must be allowed and its required slots filled
+    if not relax:
+        cats = [formats.category(f) for f in foods]
+        for m in range(M):
+            add([(fidx[m, f.name], 1) for f in fmts[m]], 1, 1)
+            for i in range(n):
+                if seasoning[i]:
+                    continue
+                ok = [fidx[m, f.name] for f in fmts[m] if cats[i] in f.allow]
+                add([(y(i, m), 1)] + [(c, -1) for c in ok], -np.inf, 0)
+            for f in fmts[m]:
+                for slot in f.require:
+                    add([(y(i, m), 1) for i in range(n) if cats[i] in slot and not seasoning[i]] + [(fidx[m, f.name], -1)], 0, np.inf)
+            slack_cost[fidx[m, "mixed"]] = formats.MIXED_COST
+
     # --- shape of each meal
     for m in range(M):
         real = [i for i in range(n) if not seasoning[i]]
@@ -308,7 +330,7 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     integrality = np.zeros(n_vars)
     if not relax:
         integrality[Y:T] = 1
-        integrality[Q0:] = 1       # which foods go in which meals; portions are made whole in the last pass
+        integrality[Q0:] = 1       # (and the formats) which foods go in which meals; portions are made whole in the last pass
 
     for i, f in enumerate(foods):    # low-cost mode: price per serving, set by the caller
         if f.get("price_per_serving"):
