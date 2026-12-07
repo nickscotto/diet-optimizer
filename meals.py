@@ -6,6 +6,7 @@ Epicure's recipe pairings rank highest for the meal's ingredients, and
 cooking steps from recipes.py.
 """
 import epicure
+import formats
 import recipes
 from roles import MEALS
 
@@ -25,7 +26,7 @@ def build(foods, alloc):
                 continue
             item = _item(f, s)
             (spread if f["role"] == "seasoning" else items).append(item)
-        meals.append(_meal(name, items, ep))
+        meals.append(_meal(name, items, ep, m))
     return {"meals": meals, "spread": spread}
 
 
@@ -39,13 +40,30 @@ def _item(f, servings):
             "kcal": f["per_serving"].get("energy", 0.0) * servings}
 
 
-def _meal(name, items, ep):
+def _meal(name, items, ep, m):
     items.sort(key=lambda it: (ROLE_ORDER.get(it["role"], 9), -it["kcal"]))
     main = [it["name"] for it in items if it["role"] in ("protein", "starch", "fruit", "veg", "drink")
             and it["kind"] not in TOPPINGS][:3]
     title = main[0] if len(main) == 1 else ", ".join(main[:-1]) + " & " + main[-1] if main else ""
-    seasonings = ep.seasonings([it["epicure"] for it in items if it["epicure"]])
-    return {"name": name.capitalize(), "title": title, "items": items,
+    fmt = formats.identify(m, [formats.category({"name": it["key"], "role": it["role"], "kind": it["kind"]}) for it in items])
+    seasonings = _seasonings(ep, [it["epicure"] for it in items if it["epicure"]], fmt)
+    return {"name": name.capitalize(), "title": title, "format": fmt.label, "items": items,
             "kcal": sum(it["kcal"] for it in items), "protein": sum(it["protein"] for it in items),
             "leucine_g": sum(it["leucine"] for it in items) / 1000,
             "seasonings": seasonings, "steps": recipes.steps(name, items, seasonings)}
+
+
+SWEET_AT = 0.6      # Epicure sweetness (0 savory, 1 sweet) above which a flavoring counts as sweet
+
+
+def _seasonings(ep, foods, fmt, k=4):
+    """Flavorings Epicure pairs with the meal, kept to its taste: no vanilla on a stir-fry, no garlic on cereal."""
+    picked = []
+    for sp in ep.seasonings(foods, k=len(epicure.SEASONINGS)):
+        sw = ep.sweetness(sp["name"])
+        if sw is not None and ((fmt.flavor == "savory" and sw > SWEET_AT) or (fmt.flavor == "sweet" and sw <= SWEET_AT)):
+            continue
+        picked.append(sp)
+        if len(picked) == k:
+            break
+    return picked
