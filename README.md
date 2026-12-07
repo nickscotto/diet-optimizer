@@ -1,5 +1,7 @@
 # Diet Optimizer: fat loss + muscle gain
 
+**Live site: https://nickscotto.github.io/diet-optimizer/**
+
 Designs a day of eating (breakfast, lunch, dinner) from Aldi foods, using USDA
 FoodData Central nutrient data. You give it your stats, diet and the foods you
 like. It returns portions that hit your nutrient targets.
