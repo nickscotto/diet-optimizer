@@ -9,6 +9,7 @@ import epicure
 import recipes
 from roles import MEALS
 
+TOPPINGS = {"cheese", "nuts", "nut_butter", "oil"}   # not what a meal is named after
 ROLE_ORDER = {"protein": 0, "starch": 1, "fruit": 2, "veg": 3, "drink": 4, "fat": 5, "other": 6}
 
 
@@ -40,7 +41,8 @@ def _item(f, servings):
 
 def _meal(name, items, ep):
     items.sort(key=lambda it: (ROLE_ORDER.get(it["role"], 9), -it["kcal"]))
-    main = [it["name"] for it in items if it["role"] in ("protein", "starch", "fruit", "veg", "drink")][:3]
+    main = [it["name"] for it in items if it["role"] in ("protein", "starch", "fruit", "veg", "drink")
+            and it["kind"] not in TOPPINGS][:3]
     title = main[0] if len(main) == 1 else ", ".join(main[:-1]) + " & " + main[-1] if main else ""
     seasonings = ep.seasonings([it["epicure"] for it in items if it["epicure"]])
     return {"name": name.capitalize(), "title": title, "items": items,
