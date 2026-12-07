@@ -174,14 +174,26 @@ def solve_with_liked(foods, liked, targets, step):
     """Solve once with liked foods as a mild preference. Nutrient targets come first, so a liked food the
     plan can do without is left out, and the notes say so."""
     limit = min(25, 8 + 1.5 * len(liked))
+    notes, misses = [], []
     try:
         alloc, totals = planner.solve_day(foods, targets, step, time_limit=limit)
     except RuntimeError:
-        raise HTTPException(422, "No plan keeps calories, protein, iron and B12 inside their ranges with these "
-                                 "settings. Try removing an Avoid filter, Low FODMAP, Easy cooking or a food you added.")
+        # No plan fits every range with these settings. Build the closest one and say what is off, rather than refuse.
+        try:
+            alloc, totals, misses = planner.solve_best_effort(foods, targets, step, time_limit=limit)
+        except RuntimeError:
+            raise HTTPException(422, "Couldn't build a plan with these settings. Try removing an Avoid filter, "
+                                     "Low FODMAP, Easy cooking or a food you added.")
+    for k, d in misses:
+        t = targets[k]
+        name = {"energy": "Calories", "protein": "Protein", "iron": "Iron", "vit_b12": "Vitamin B12"}[k]
+        bound = t["min"] if d < 0 else t["max"]
+        pct = abs(totals[k] - bound) / bound * 100
+        notes.append(f"{name} is {pct:.0f}% {'below its minimum' if d < 0 else 'above its maximum'} with these settings: "
+                     f"no food mix here reaches it." + (" A supplement would cover it." if k in ("iron", "vit_b12") and d < 0 else ""))
     used = {id(f) for f, a in zip(foods, alloc) if a.sum() > 0}
     left_out = [f["name"] for f in liked if id(f) not in used and any(f["allowed"])]
-    notes = [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
+    notes += [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
              f"nutrient coverage or broken a meal's shape."] if left_out else []
     return alloc, totals, notes
 

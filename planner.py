@@ -20,6 +20,7 @@ meal m; w[i] = food i is used at all. Constraints and costs:
     USDA data. Each food costs FOOD_WEIGHT penalty points, so one is dropped
     only when that costs less than a point of nutrient coverage.
 """
+import contextvars
 import re
 
 import numpy as np
@@ -58,6 +59,12 @@ HARD_MARGIN = 1.02        # aimed 2% above the minimum so rounding to whole gram
 HARD_RANGE = {"energy", "protein", "iron", "vit_b12"}
 HARD_INSET = 0.02         # the solver aims this fraction inside each bound (at most a quarter of the range's width)
 REPAIR_STEPS = 300        # most 1 g nudges spent pulling a rounded plan back inside its ranges
+
+
+# Hard-range nutrients allowed to miss, for settings no plan can satisfy (the caller then says what is off).
+# They stay targets, just not limits. A context variable so concurrent requests don't share it.
+RELAXED = contextvars.ContextVar("relaxed", default=frozenset())
+RELAX_ORDER = ("vit_b12", "iron", "protein", "energy")   # the least harmful miss first
 
 
 class HardRangeError(RuntimeError):
@@ -224,7 +231,8 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         t = targets[k]
         val, w = tier_value(t, tier), t.get("weight", 1.0)
         coefs = [(u(i, m), A[j][i]) for i in range(n) for m in range(M) if A[j][i]]
-        if tier == "max" and k in HARD_RANGE:
+        strict = k not in RELAXED.get()
+        if tier == "max" and k in HARD_RANGE and strict:
             hard_rows.append(T + r)                       # no slack: never over
             add(coefs + [(T + r, -1)], -np.inf, _hard_bounds(t)[1])
         elif tier in ("max", "over", "soft1", "soft2"):
@@ -234,10 +242,10 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
             else:
                 slack_cost[T + r] = (MAX_PENALTY_MULT if tier == "max" else OVER_PENALTY_MULT) * w * 100.0 / val
         else:
-            hard = tier == "min" and k in HARD_MIN | HARD_RANGE
+            hard = tier == "min" and k in (HARD_MIN | HARD_RANGE if strict else HARD_MIN)
             if hard:
                 hard_rows.append(T + r)
-            low = (_hard_bounds(t)[0] if k in HARD_RANGE else val * HARD_MARGIN) if hard else val
+            low = (_hard_bounds(t)[0] if k in HARD_RANGE and strict else val * HARD_MARGIN) if hard else val
             add(coefs + [(T + r, 1)], low, np.inf)
             mult = {"goal": GOAL_PENALTY_MULT, "push": PUSH_PENALTY_MULT}.get(tier, 1.0)
             slack_cost[T + r] = mult * w * 100.0 / val
@@ -406,6 +414,7 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     totals = {k: float(sum(f["per_serving"].get(k, 0.0) * alloc[i].sum() for i, f in enumerate(foods)))
               for k in NUTRIENTS}
     bad = _out_of_range(totals, targets)
+    bad = [b for b in bad if b[0] not in RELAXED.get()]
     if bad:      # never hand back a plan outside a hard range
         raise HardRangeError("Plan left " + ", ".join(f"{k} too {'low' if d < 0 else 'high'}" for k, d in bad))
     return alloc, totals
@@ -471,6 +480,26 @@ def _misses(totals, targets):
     return sum(1 for k, t in targets.items()
                if ("min" in t and totals[k] < t["min"] * 0.995) or ("max" in t and totals[k] > t["max"] * 1.005)
                or ("goal" in t and totals[k] < t["goal"] * 0.98))
+
+
+def solve_best_effort(*args, **kwargs):
+    """solve_day letting hard-range nutrients miss, one more at a time (B12, then iron, protein, calories),
+    until a plan is possible. Returns (servings, totals, misses), misses = _out_of_range(totals)."""
+    last, relaxed = None, set()
+    for k in RELAX_ORDER:
+        if k not in args[1]:
+            continue
+        relaxed.add(k)
+        token = RELAXED.set(frozenset(relaxed))
+        try:
+            alloc, totals = solve_day(*args, **kwargs)
+        except RuntimeError as e:
+            last = e
+            continue
+        finally:
+            RELAXED.reset(token)
+        return alloc, totals, _out_of_range(totals, args[1])
+    raise last or RuntimeError("no plan")
 
 
 def solve_day(foods, targets, step=0.5, required=(), max_foods=None, time_limit=10, extra=0):
