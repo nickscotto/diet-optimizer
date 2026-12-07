@@ -30,7 +30,7 @@ KINDS = [
     ("juice", r"juice"),
     ("milk", r"\bmilk\b|soymilk"),
     ("nut_butter", r"(?:peanut|almond|nut|seed) butter"),
-    ("nuts", r"\bnuts?\b|almond|walnut|cashew|pistachio|pecan|seeds?\b"),
+    ("nuts", r"\bnuts?\b|peanut|almond|walnut|cashew|pistachio|pecan|hazelnut|macadamia|seeds?\b"),
     ("oil", r"\boil\b|olive|\bbutter\b|\bghee\b"),
     ("avocado", r"avocado"),
     ("pickled", r"sauerkraut|kimchi|pickle"),
@@ -115,16 +115,64 @@ def kind(food):
     return food.get("role", "other")
 
 
+# How a meal is served: a bowl around cereal, oats or yogurt (with the milk, fruit and nuts), hot and savory
+# food on a plate, drinks on the side. A meal with no bowl base is one plate.
+BOWL_BASE = ("cereal", "oats", "yogurt")
+BOWL_TOPPING = {"milk", "fruit", "nuts", "nut_butter"}
+SIDE_FRUIT = re.compile(r"orange|clementine|tangerine|mandarin|grapefruit|apple|pear|plum|kiwi", re.I)   # eaten in hand
+IN_BOWL_STEP = {"cereal", "yogurt", "milk", "nuts", "nut_butter"}   # their own step only says "into a bowl" / "on top"
+DRINK = {"juice", "milk", "drink", "whey"}
+
+
+def _names(items):
+    """'A, B and C'; foods whose own step was skipped (IN_BOWL_STEP) carry their grams here."""
+    names = [it["name"] + (f" ({int(it['grams'] + 0.5)} g)" if it["kind"] in IN_BOWL_STEP else "") for it in items]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def serving(items):
+    """The last steps: what goes in a bowl, what on a plate, what to drink. Items need name and kind."""
+    base = [it for it in items if it["kind"] in BOWL_BASE]
+    if not base:
+        drinks = [it for it in items if it["kind"] in DRINK]
+        side = [it for it in items if it["kind"] == "fruit"]
+        rest = [it for it in items if it["kind"] not in DRINK and it not in side]
+        out = ["Put everything on one plate or in one bowl."] if len(rest) > 1 else []
+        if side:
+            out.append(f"On the side: {_names(side)}.")
+        if drinks:
+            out.append(f"Drink the {_names(drinks)} on the side.")
+        return out
+    pour_on = any(it["kind"] == "cereal" for it in base)      # milk goes on cereal; with oats or yogurt it's a drink
+    bowl = base + [it for it in items if it["kind"] in BOWL_TOPPING and (pour_on or it["kind"] != "milk")
+                   and not (it["kind"] == "fruit" and SIDE_FRUIT.search(it["name"]))]
+    drinks = [it for it in items if it["kind"] in DRINK and it not in bowl]
+    side = [it for it in items if it["kind"] == "fruit" and it not in bowl]
+    plate = [it for it in items if it not in bowl and it not in drinks and it not in side]
+    milk = [it for it in bowl if it["kind"] == "milk"]
+    solid = [it for it in bowl if it["kind"] != "milk"]
+    out = [f"In a bowl: {_names(solid)}" + (f", with the {_names(milk)} poured over." if milk else ".")]
+    if plate:
+        out.append(f"On a plate: {_names(plate)}.")
+    if side:
+        out.append(f"On the side: {_names(side)}.")
+    if drinks:
+        out.append(f"Drink the {_names(drinks)} on the side.")
+    return out
+
+
 def steps(meal_name, items, seasonings):
     """items need name, grams, kind (see kind()). Returns a list of instruction strings."""
     out = []
+    bowl_meal = any(it["kind"] in BOWL_BASE for it in items)
     for it in sorted(items, key=lambda it: ORDER.index(it["kind"]) if it["kind"] in ORDER else len(ORDER)):
+        if bowl_meal and it["kind"] in IN_BOWL_STEP:
+            continue        # the "In a bowl: ..." step says it once
         grams = int(it["grams"] + 0.5)   # round half up, same as the page
         x = f"{it['name']} ({grams} g{' cooked' if it.get('cooked') else ''})"
         out.append(STEP.get(it["kind"], STEP["other"]).format(x=x))
     if items:
-        out.append("Put everything on one plate or in one bowl." if meal_name.lower() != "breakfast"
-                   else "Combine in a bowl or on a plate.")
+        out += serving(items)
     if seasonings:
         tips = ", ".join(s["label"] for s in seasonings)
         out.append(f"Season to taste: {tips}.")

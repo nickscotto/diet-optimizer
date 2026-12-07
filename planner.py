@@ -127,6 +127,27 @@ MIN_UNITS = {"protein": 2, "starch": 2, "fruit": 2}   # smallest portion, in hal
 # a food can override with its own `min_units` (liked foods use 1: any amount is welcome)
 
 
+# Foods that aren't eaten on their own: a meal with one must also have one of its companions (by recipes.kind).
+# Epicure scores cereal with milk, soy milk and yogurt all in the top 10% of pairs, but it also scores
+# cereal with egg as "high"; it says what goes together, not what a food needs. So the need is a rule.
+NEEDS = {"cereal": ("milk", "yogurt"),
+         "nut_butter": ("bread", "oats", "cereal", "yogurt", "fruit")}   # something to spread it on or stir it into
+NOT_A_COMPANION = re.compile(r"cottage|coconut", re.I)   # cottage cheese or canned coconut milk on cereal: no
+NUT_BUTTER_FRUIT = re.compile(r"banana|apple|pear|strawberr|raspberr|blueberr|blackberr", re.I)   # not orange, kiwi...
+
+
+def _companion(need, mate_kind, food):
+    """Can this food be the companion a `need` food (cereal, nut butter) requires?"""
+    if NOT_A_COMPANION.search(food["name"]):
+        return False
+    if need == "nut_butter" and mate_kind == "fruit":
+        return bool(NUT_BUTTER_FRUIT.search(food["name"]))
+    return True
+# One form per meal: almonds or almond butter, not both. Keyed by the name's first word.
+NUT_WORDS = {"almond", "peanut", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "macadamia", "sunflower",
+             "sesame", "pumpkin", "flaxseed", "hemp", "chia"}
+
+
 HOT_PEPPER = re.compile(r"^(jalape|serrano|habanero|chile|chili|cayenne)", re.I)
 HOT_PEPPER_G = 30        # a garnish: the most hot pepper in a day, in grams
 
@@ -180,7 +201,7 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     y = lambda i, m: Y + i * M + m
     s = lambda m, k: S + m * 9 + k        # 0 main, 1 veg, 2 base, 3 starch, 4 kcal low, 5 kcal high, 6/7 protein dev, 8 leucine low
 
-    clash = [] if relax else _clashes(foods) + _juice_clashes(foods)
+    clash = [] if relax else _clashes(foods) + _juice_clashes(foods) + _family_clashes(foods)
     slack_cost = np.zeros(n_vars)
     rows, lo, hi = [], [], []
 
@@ -223,6 +244,14 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
             add([(u(i, m), 1), (y(i, m), -foods[i].get("min_units", MIN_UNITS.get(role[i], 1)))], 0, np.inf)
             add([(y(i, m), 1), (W + i, -1)], -np.inf, 0)
             slack_cost[y(i, m)] = foods[i]["fit"][m]
+
+    # --- foods that need a companion in the same meal (cereal needs milk, soy milk or yogurt)
+    for i in range(n):
+        if kind[i] not in NEEDS:
+            continue
+        mates = [c for c in range(n) if kind[c] in NEEDS[kind[i]] and _companion(kind[i], kind[c], foods[c])]
+        for m in range(M):
+            add([(y(i, m), 1)] + [(y(c, m), -1) for c in mates], -np.inf, 0)
     if max_foods:
         add([(W + i, 1) for i in range(n) if not seasoning[i]], 0, max_foods)
 
@@ -358,6 +387,22 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     if bad:      # never hand back a plan outside a hard range
         raise HardRangeError("Plan left " + ", ".join(f"{k} too {'low' if d < 0 else 'high'}" for k, d in bad))
     return alloc, totals
+
+
+def _family(food):
+    """'Almond butter, plain' and 'Almonds' -> 'almond': the food a nut or seed product is made from."""
+    name = food["name"].strip().lower()
+    word = re.split(r"[\s,]+", name)[0]
+    word = word[:-1] if word.endswith("s") and not word.endswith("ss") else word
+    if word not in NUT_WORDS or (word == "pumpkin" and not re.search(r"seed|kernel", name)):   # cooked pumpkin is a vegetable
+        return None
+    return word
+
+
+def _family_clashes(foods):
+    """Index pairs that are two forms of the same food (almonds and almond butter): never in one meal."""
+    fam = [_family(f) for f in foods]
+    return [(i, j) for i in range(len(foods)) for j in range(i + 1, len(foods)) if fam[i] and fam[i] == fam[j]]
 
 
 def _clashes(foods):
