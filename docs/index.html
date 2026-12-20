@@ -189,6 +189,8 @@ footer a { color: inherit; }
         <div class="hint">Uses only foods rated low FODMAP, with daily limits on the borderline ones. Foods you add that aren't rated are left out.</div>
         <label class="check"><input type="checkbox" id="lowcost"> Lowest cost</label>
         <div class="hint">Picks the cheapest foods that still meet your targets, using the Aldi prices on file. Foods without a price count as average.</div>
+        <label class="check"><input type="checkbox" id="anti"> Anti-inflammatory</label>
+        <div class="hint">Leans toward foods and seasonings that lower the Dietary Inflammatory Index (fiber, omega-3, colorful produce, spices; less saturated fat), while calories and protein still hold.</div>
         <div><label for="days">Grocery basket covers (days)</label><input id="days" type="number" min="1" max="14" step="1" value="4"></div>
       </div>
 
@@ -241,10 +243,12 @@ const n0 = x => Math.round(x).toLocaleString();
 
 const state = Object.assign({
   sex: "male", age: "", ft: "", inch: "", weight: "", waist: "", waistkind: "pants", activity: "moderate",
-  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false,
+  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false, anti: false,
 }, store.get("planner", {}));
 { const lc = document.getElementById("lowcost"); lc.checked = !!state.lowcost; lc.addEventListener("change", () => { state.lowcost = lc.checked; save(); }); }
 { const fm = document.getElementById("fodmap"); fm.checked = !!state.fodmap; fm.addEventListener("change", () => { state.fodmap = fm.checked; save(); }); }
+
+{ const an = document.getElementById("anti"); an.checked = !!state.anti; an.addEventListener("change", () => { state.anti = an.checked; save(); }); }
 
 function save() { store.set("planner", state); }
 
@@ -350,7 +354,7 @@ $("#form").addEventListener("submit", async e => {
       sex: state.sex, age: +state.age, height_in: (+state.ft) * 12 + (+state.inch || 0), weight_lb: +state.weight,
       waist_in: !womensSize() && state.waist ? +state.waist : null, pant_size: womensSize() && state.pant !== undefined && state.pant !== "" ? +state.pant : null, waist_kind: state.waistkind, activity: state.activity, deficit_pct: +state.deficit,
     },
-    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
+    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, anti_inflammatory: !!state.anti, liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
     rotate: again ? rotate : [],
     days: Math.min(14, Math.max(1, Math.round(+$("#days").value) || 4)),
   };
@@ -388,11 +392,19 @@ function render(d) {
       <h3>${esc(m.title || "—")}</h3>
       <div class="macro">${n0(m.kcal)} kcal · ${n0(m.protein)} g protein · ${m.leucine_g.toFixed(1)} g leucine</div>
       <ul>${m.items.map(it => `<li><span>${it.liked ? '<span class="heart" title="You like this">♥</span> ' : ""}${esc(it.name)}</span>
-        <span class="amt">${n0(it.grams)} g<br><small>about ${+it.servings.toFixed(1)} × ${esc(it.label)}</small></span></li>`).join("")}</ul>
+        <span class="amt">${n0(it.grams)} g<br><small>about ${+it.servings.toFixed(1)} × ${esc(it.label)}</small>${d.dii && d.dii.optimized ? `<br><small title="This portion's share of the inflammatory index: below zero lowers inflammation">index ${it.dii > 0 ? "+" : ""}${it.dii.toFixed(2)}</small>` : ""}</span></li>`).join("")}</ul>
       ${m.steps && m.steps.length ? `<details class="how" open><summary>How to make it</summary><ol>${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>` : ""}
       ${m.seasonings.length ? `<div class="season"><label>Season with</label><div class="chips">${m.seasonings.map(s =>
         `<span class="chip">${esc(s.label)}${s.high_sodium ? ' <span class="salty">salty</span>' : ""}</span>`).join("")}</div></div>` : ""}
     </article>`).join("");
+  const x = d.dii;
+  const inflammation = x ? `<details${x.optimized ? " open" : ""}><summary>Inflammatory index: ${x.score > 0 ? "+" : ""}${x.score.toFixed(1)} (lower is better)</summary>
+    <ul class="note">
+      ${x.helping.length ? `<li>Lowering it most: ${esc(x.helping.join(", ").toLowerCase())}.</li>` : ""}
+      ${x.hurting.length ? `<li>Raising it most: ${esc(x.hurting.join(", ").toLowerCase())}.</li>` : ""}
+      ${x.unknown.length ? `<li>No fat or flavonoid data for ${esc(x.unknown.join(", "))}.</li>` : ""}
+      <li>Dietary Inflammatory Index (Shivappa 2014) over ${x.counted} food parameters, counting the suggested seasonings; alcohol is never counted. 0 is an average world diet. It was built to study populations, so read it as a direction, not a measurement.</li>
+    </ul></details>` : "";
   const spread = d.spread.map(s => `${+s.servings.toFixed(1)} × ${esc(s.label)} ${esc(s.name.toLowerCase())}`).join(", ");
   const fmt = x => x == null ? "" : Math.abs(x) >= 100 ? n0(x) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2);
   const flag = { LOW: "low", HIGH: "over", "below goal": "under goal" };
@@ -417,7 +429,7 @@ function render(d) {
     <button type="button" id="different">Different plan</button></div>`;
   $("#out").innerHTML = `${stats}${again}<div class="meals">${meals}</div>
     ${spread ? `<p class="spread">Across all meals: ${spread}.</p>` : ""}
-    <section class="more">${basket}${liked}
+    <section class="more">${inflammation}${basket}${liked}
       <details><summary>All nutrients</summary><div class="tablewrap"><table><tr><th></th><th>Amount</th><th>Min</th><th>Goal</th><th>Max</th></tr>${rows}</table></div>
         <p class="note">Min is the RDA, goal is a higher target for people who train, max stays under the safe upper limit. Iodine isn't in USDA data; iodized salt, eggs and dairy cover it.</p></details>
       ${gaps}</section>`;

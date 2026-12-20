@@ -130,6 +130,25 @@ sodium; everything else stays USDA. `build_aldi_labels.py` builds `data/aldi_lab
 - **Copy / download list.** The basket has buttons to copy the shopping list or save it as a .txt file.
 - **Monthly cost.** The basket panel also shows a 30-day basket, in whole packages, assuming one plan every day.
 
+## Anti-inflammatory mode
+
+The "Anti-inflammatory" checkbox steers the plan toward a lower [Dietary Inflammatory Index](https://doi.org/10.1017/S1368980013002115)
+(Shivappa 2014; table in `data/dii.csv`). The score is shown for every plan; with the box on, each portion also
+shows its share.
+
+- **What counts:** 41 of the table's 45 food parameters. Alcohol is never scored or pushed; eugenol, saffron and tea
+  have no food data here. Intakes are used as eaten, not adjusted for calories.
+- **How it steers:** a straight-line version of the index. Inflammatory inputs cost points per unit; anti-inflammatory
+  ones earn credit up to one standard deviation above the world mean. `DII_PTS` in `planner.py` sets the strength.
+  Calories are left to your goal, and protein and nutrient targets still apply.
+- **Seasonings:** picks lean toward garlic, onion, ginger, turmeric, black pepper, thyme, oregano and rosemary, and the
+  score counts a typical amount of each suggested one. Low FODMAP still replaces garlic and onion.
+- **Data:** flavonoids come from USDA's flavonoid (R3.3) and isoflavone (R2.1) databases, joined to SR Legacy by food
+  number. Rebuild `data/dii_foods.json` with `build_dii.py`. Foods those databases don't list count as zero.
+
+The index was built to compare populations' diets, so treat a lower number as a direction, not a measurement. When a
+plan is tightly restricted (vegan and low FODMAP, for example) there may be little left to change.
+
 ## Epicure
 
 `epicure.py` runs the epicure-mcp engine in process (vendored, so no server, network or rate limit). It supplies:
@@ -180,6 +199,7 @@ steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values
 | `build_catalog.py` | Builds `data/catalog.json` and `data/catalog_review.txt` from USDA |
 | `aldi.py` | What Aldi sells (hand list plus checks) |
 | `labels.py`, `build_aldi_labels.py` | Aldi label numbers over USDA; builds `data/aldi_labels.json` |
+| `dii.py`, `build_dii.py` | Dietary Inflammatory Index scoring; builds `data/dii_foods.json` |
 | `fodmap.py` | Low-FODMAP food list and daily caps |
 | `basket.py`, `price_add.py` | Grocery basket with prices; adds rows to `data/aldi_prices.json` |
 | `dri.py` | Canadian DRI vitamin and mineral targets |

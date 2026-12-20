@@ -52,6 +52,7 @@ SEASONINGS = [
 ]
 # Flavorings made from animal products, left out of plans that exclude them.
 FISH_BASED = {"fish_sauce", "worcestershire_sauce"}
+BOOST_W = 0.15          # anti-inflammatory mode: how much a seasoning in dii.BOOSTED is favored
 HIGH_SODIUM = {"soy_sauce", "tamari", "miso", "fish_sauce", "worcestershire_sauce",
                "hot_sauce", "sriracha", "salsa", "mustard", "lemon_pepper"}
 SAME_FAMILY = [{"soy_sauce", "tamari"}, {"paprika", "smoked_paprika"},
@@ -213,7 +214,7 @@ class Epicure:
             return CUISINES[top[0]]
         return None
 
-    def seasonings(self, foods, k=4, swaps=None, exclude=(), cuisine=None, diet=None):
+    def seasonings(self, foods, k=4, swaps=None, exclude=(), cuisine=None, diet=None, boost=()):
         """Top flavorings for a meal: cosine to the mean of its ingredient vectors.
         `swaps` maps a flavoring to a replacement label (low FODMAP: garlic becomes garlic-infused oil)."""
         idx = [self.index[f] for f in foods if f in self.index]
@@ -231,6 +232,7 @@ class Epicure:
         def score(s):
             fit = float(self.vecs[self.index[s]] @ centroid)
             prof = self.cuisine_profile(s) if cuisine else None
+            fit += BOOST_W if s in boost else 0.0
             return fit + (CUISINE_SEASONING_W * max(-3.0, min(3.0, prof[cuisine])) if prof else 0.0)
 
         scored = sorted(((score(s), s) for s in SEASONINGS if s in self.index and allowed(s)), reverse=True)

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import requests
 
+import dii
 from nutrients import extract_per_100g
 
 API = "https://api.nal.usda.gov/fdc/v1"
@@ -75,7 +76,8 @@ def food(fdc_id, key=None):
             label = " ".join(w for w in (amount, unit, desc or p.get("modifier") or "") if w)
         portions.append({"grams": float(grams), "label": label})
     return {"fdc_id": int(fdc_id), "description": f["description"], "data_type": f.get("dataType", ""),
-            "per_100g": extract_per_100g(f.get("foodNutrients")), "portions": portions}
+            "per_100g": extract_per_100g(f.get("foodNutrients")), "portions": portions,
+            "dii_100g": dii.extract(f.get("foodNutrients"))}
 
 
 

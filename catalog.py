@@ -13,6 +13,7 @@ import aldi
 import aminos
 import basket
 import contaminants
+import dii
 import epicure
 import roles
 from nutrients import CONTAMINANT_KEYS
@@ -74,7 +75,7 @@ def available(excluded_tags, skip_ids=(), skip_names=(), staples=()):
     return [f for f in aldi.select(out) if aldi.type_of(f) not in covered and basket.product(f)]
 
 
-def _usefulness(f, targets):
+def _usefulness(f, targets, anti=False):
     """How much of a day's nutrient goals this food covers per calorie, capped per nutrient."""
     kcal = f["per_serving"].get("energy", 0.0)
     if kcal <= 0:
@@ -92,16 +93,18 @@ def _usefulness(f, targets):
     score = (sum(vals) / len(vals) if vals else 0.0) - burden
     if f["role"] == "protein":
         score += f["per_serving"].get("protein", 0.0) * 4 / kcal    # lean protein sources first
+    if anti:     # anti-inflammatory foods must survive the shortlist: score per 150 kcal
+        score -= dii.food_effect(f, 1.0) * min(3.0, 150.0 / kcal)
     return score - 0.02 * len([k for k in f["missing"] if k in targets])
 
 
-def shortlist(foods, targets):
+def shortlist(foods, targets, anti=False):
     """Best QUOTAS[role] foods per role."""
     by_role = {}
     for f in foods:
         by_role.setdefault(f["role"], []).append(f)
     keep = []
     for role, items in by_role.items():
-        items.sort(key=lambda f: _usefulness(f, targets), reverse=True)
+        items.sort(key=lambda f: _usefulness(f, targets, anti), reverse=True)
         keep += items[:QUOTAS.get(role, 0)]
     return keep

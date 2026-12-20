@@ -31,6 +31,7 @@ import labels
 import aminos
 import catalog
 import contaminants
+import dii
 import epicure
 import meals
 import optimize
@@ -97,6 +98,7 @@ class PlanRequest(BaseModel):
     rotate: list[str] = Field(default=[], max_length=80)   # foods in the previous plan: use different ones this time
     low_cost: bool = False                                  # prefer the cheapest plan that still meets the targets
     low_fodmap: bool = False                                # only foods rated low FODMAP, with daily caps
+    anti_inflammatory: bool = False                         # also push the Dietary Inflammatory Index down (dii.py)
     days: int = Field(default=4, ge=1, le=14)               # how many days the grocery basket covers
 
 
@@ -158,7 +160,7 @@ def liked_food(item, ep):
         "max_servings": max(1, min(4, round(600 / serving_kcal))) if serving_kcal > 0 else 4,
         "missing": [k for k in NUTRIENTS if k not in f["per_100g"]],
         "source": f"USDA {f['fdc_id']}", "epicure": ep.match(f["description"]),
-        "cost": LIKED_COST, "liked": True, "min_units": 1,
+        "cost": LIKED_COST, "liked": True, "min_units": 1, "dii_100g": f.get("dii_100g"),
     }
     food["contains"] = catalog.extra_tags(food)
     food["per_serving"] = contaminants.add(aminos.digest({k: v * scale for k, v in f["per_100g"].items()}, food), food)
@@ -171,12 +173,12 @@ ROTATE_COST = 3.0   # extra food cost for a staple that was in the previous plan
 SEVERITY = {"ok": 0, "below goal": 1, "LOW": 2, "HIGH": 2}
 
 
-def solve_with_liked(foods, liked, targets, step):
+def solve_with_liked(foods, liked, targets, step, anti=False):
     """Solve once with liked foods as a mild preference. Nutrient targets come first, so a liked food the
     plan can do without is left out, and the notes say so."""
     limit = min(25, 8 + 1.5 * len(liked))
     try:
-        alloc, totals = planner.solve_day(foods, targets, step, time_limit=limit)
+        alloc, totals = planner.solve_day(foods, targets, step, time_limit=limit, anti=anti)
     except RuntimeError as e:
         raise HTTPException(422, str(e))
     used = {id(f) for f, a in zip(foods, alloc) if a.sum() > 0}
@@ -200,6 +202,20 @@ def swap_hint(dropped, foods, ep, k=2):
             if sim >= SWAP_MIN_SIM and recipes.display_name(pool[name]["name"]) not in picks:
                 picks.append(recipes.display_name(pool[name]["name"]))
     return f" Closest swaps in this plan's pool: {', '.join(picks[:3])}." if picks else ""
+
+
+def dii_report(used, day, anti):
+    """The day's Dietary Inflammatory Index as eaten: foods plus the suggested seasonings."""
+    total = {k: sum(dii.intake(f, k) * servings for f, servings in used) for k in dii.table()}
+    for meal in day["meals"]:
+        for k, v in dii.seasoning_intake(meal["seasonings"]).items():
+            total[k] += v
+    score, parts = dii.score(total)
+    inflammatory = {label for label, _, effect, _, _ in dii.table().values() if effect > 0}
+    return {"score": round(score, 2), "optimized": anti, "counted": len(dii.table()),
+            "helping": [p[0] for p in parts[:4] if p[1] < 0],
+            "hurting": [label for label, v in parts[::-1] if v > 0 and label in inflammatory and total[dii.NAMES[label]] > 0][:4],
+            "unknown": sorted({f["name"] for f, _ in used if f["dii_unknown"]})}
 
 
 # ----------------------------------------------------------------- routes ---
@@ -319,7 +335,8 @@ def build_plan(req):
     if req.low_fodmap:
         pool = fodmap.apply(pool)
     pool = [f for f in pool if aldi.type_of(f) not in hated]
-    extra = catalog.shortlist(pool, targets)
+    dii.attach(liked + staples_ + pool)
+    extra = catalog.shortlist(pool, targets, req.anti_inflammatory)
     foods = liked + staples_ + extra
     for f in foods:
         if aldi.type_of(f) == "eggs":
@@ -335,7 +352,7 @@ def build_plan(req):
             f["price_per_serving"] = (basket.per_gram(f) or fallback) * f["serving_g"]
     step = cfg.get("settings", {}).get("serving_step", 0.5)
     with _solve_slots:
-        alloc, totals, forced = solve_with_liked(foods, liked, targets, step)
+        alloc, totals, forced = solve_with_liked(foods, liked, targets, step, req.anti_inflammatory)
         if avoided:
             forced = [f"{', '.join(avoided)} not used: on your avoid list." if not req.low_fodmap else f"{', '.join(avoided)} not used: on your avoid list or not rated low FODMAP."] + forced
             forced[0] += swap_hint(avoided_f, foods, ep)
@@ -344,7 +361,7 @@ def build_plan(req):
         if not_aldi:
             forced = [f"{', '.join(not_aldi)} not used: no named Aldi product on file for {'it' if len(not_aldi) == 1 else 'them'}." + swap_hint(not_aldi_f, foods, ep)] + forced
     used = [(f, float(a.sum())) for f, a in zip(foods, alloc) if a.sum() > 0]
-    day = meals.build(foods, alloc, req.low_fodmap, req.diet)
+    day = meals.build(foods, alloc, req.low_fodmap, req.diet, req.anti_inflammatory)
     by_name = {f["name"]: basket.product(f) for f in foods}
     labelled = {f["name"] for f in foods if f.get("from_label")}
     for m in day["meals"]:
@@ -361,6 +378,7 @@ def build_plan(req):
                     "lb_per_week": info["lb_per_week"], "lbm_lb": info["lbm_kg"] * optimize.LB_PER_KG,
                     "lbm_source": info["lbm_source"], "protein": targets["protein"]},
         "meals": day["meals"], "spread": day["spread"], "basket": grocery,
+        "dii": dii_report(used, day, req.anti_inflammatory),
         "nutrients": optimize.nutrient_rows(totals, targets),
         "gaps": optimize.data_gaps(used, totals, targets, req.diet),
         "liked": [{"fdc_id": f["fdc_id"], "name": f["name"], "description": f["description"],

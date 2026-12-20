@@ -191,7 +191,7 @@ def data_gaps(used, totals, targets, diet=None):
     if status(totals["vit_d"], targets.get("vit_d", {})) == "LOW":
         notes.append("Vitamin D: hard to get from food. Sun exposure or a supplement covers it; ask your doctor to test your level.")
     if diet == "vegan":   # gaps a food list can't show: calcium is tracked above, these two are not
-        notes.append("Omega-3: ALA (chia, flax, walnuts) and DHA/EPA aren't tracked here. Add a tablespoon of ground flax or chia "
+        notes.append("Omega-3: ALA (chia, flax, walnuts) and DHA/EPA aren't targeted here. Add a tablespoon of ground flax or chia "
                      "daily, and consider an algae-based DHA/EPA supplement.")
         notes.append("Calcium and B12: use calcium-set tofu and fortified plant milk, and take a B12 supplement; fortified "
                      "products on a label differ from the USDA values used here.")

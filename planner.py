@@ -26,6 +26,7 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 import aminos
+import dii
 import epicure
 import recipes
 from nutrients import CONTAMINANT_KEYS
@@ -44,6 +45,7 @@ BODY_KEYS = ("energy", "protein", "fat")   # these have their own min/max, no ov
 SOFT_PENALTY_MULT = {"soft1": 0.4, "soft2": 1.0}
 FOOD_WEIGHT = 0.8         # penalty points per distinct food
 MISSING_DATA_COST = 0.15  # per tracked nutrient USDA has no value for
+DII_PTS = 30.0            # anti-inflammatory mode: points per unit of Dietary Inflammatory Index (dii.py), about a 30% miss on one nutrient
 
 MAIN_G, VEG_G, BASE_G, STARCH_G = 15, 150, 120, 100   # shape of a meal
 MAIN_PTS, VEG_PTS, BASE_PTS, STARCH_PTS = 2.0, 0.2, 0.2, 0.08   # penalty per gram short
@@ -92,7 +94,7 @@ def _max_servings(f, step):
     return servings
 
 
-def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=False, fast=True):
+def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=False, fast=True, anti=False):
     """One optimization over `foods`. relax=True drops the whole-number requirements (and the pairing bans) and
     returns the raw solution vector; otherwise returns (servings[n][M], totals-by-nutrient-key)."""
     from nutrients import NUTRIENTS
@@ -127,7 +129,9 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     S = T + len(tiers)                    # per-meal structure slacks, SL each
     whole = [i for i, f in enumerate(foods) if f.get("whole")]    # foods that come in whole servings (eggs): u = q / step, q integer
     Q0 = S + SL * M
-    n_vars = Q0 + len(whole) * M
+    D0 = Q0 + len(whole) * M              # anti-inflammatory: one shortfall per helpful parameter
+    bad, good = dii.weights() if anti else ({}, {})
+    n_vars = D0 + len(good)
     q = lambda k, m: Q0 + k * M + m
     u = lambda i, m: U + i * M + m
     y = lambda i, m: Y + i * M + m
@@ -256,12 +260,21 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
     integrality = np.zeros(n_vars)
     if not relax:
         integrality[Y:T] = 1
-        integrality[Q0:] = 1       # which foods go in which meals; portions are made whole in the last pass
+        integrality[Q0:D0] = 1       # which foods go in which meals; portions are made whole in the last pass
 
     for i, f in enumerate(foods):    # low-cost mode: price per serving, set by the caller
         if f.get("price_per_serving"):
             for m in range(M):
                 slack_cost[u(i, m)] += COST_PTS_PER_USD * f["price_per_serving"] * step
+    for d, (key, (credit, cap_k)) in enumerate(good.items()):   # credit for each unit up to the useful cap
+        coefs = [(u(i, m), dii.intake(f, key) * step) for i, f in enumerate(foods) if dii.intake(f, key) for m in range(M)]
+        add(coefs + [(D0 + d, 1)], cap_k, np.inf)
+        slack_cost[D0 + d] = DII_PTS * credit
+    if anti:
+        for i, f in enumerate(foods):
+            per_step = DII_PTS * sum(w * dii.intake(f, k) for k, w in bad.items()) * step
+            for m in range(M):
+                slack_cost[u(i, m)] += per_step
     food_cost = np.zeros(n_vars)
     for i, f in enumerate(foods):
         tracked = [k for k in f["missing"] if k in targets and k not in CONTAMINANT_KEYS]
@@ -315,7 +328,7 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
         lb2, ub2 = lb.copy(), ub.copy()
         lb2[fixed[0]:fixed[1]] = ub2[fixed[0]:fixed[1]] = np.round(x[fixed[0]:fixed[1]])
         integ2 = np.zeros(n_vars)
-        integ2[Q0:] = 1                        # whole-serving foods stay whole in every pass
+        integ2[Q0:D0] = 1                        # whole-serving foods stay whole in every pass
         if k < len(passes) - 1:
             integ2[whole[0]:whole[1]] = 1      # the last pass leaves the amounts continuous: any number of grams
         res2 = milp(cost, constraints=cons, integrality=integ2, bounds=Bounds(lb2, ub2),
@@ -354,16 +367,16 @@ def _juice_clashes(foods):
             and _fruit_word(g["name"]) == _fruit_word(foods[i]["name"])]
 
 
-def _pooled(foods, targets, step, required, max_foods, time_limit, extra, fast):
+def _pooled(foods, targets, step, required, max_foods, time_limit, extra, fast, anti=False):
     if len(foods) <= POOL:
-        return _solve(foods, targets, step, required, max_foods, time_limit, extra, fast=fast)
-    x, W = _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=True)
+        return _solve(foods, targets, step, required, max_foods, time_limit, extra, fast=fast, anti=anti)
+    x, W = _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=True, anti=anti)
     n = len(foods)
     amount = x[:n * M].reshape(n, M).sum(axis=1) / np.array([max(1, _max_servings(f, step) / step) for f in foods])
     wanted = amount + x[W:W + n] * 1e-3                       # servings used, as a share of the cap; ties by food-used
     must = {i for i, f in enumerate(foods) if f.get("always") or f.get("force") or f["name"] in required}
     keep = sorted(must | set(np.argsort(-wanted)[:POOL]))
-    alloc_sub, _ = _solve([foods[i] for i in keep], targets, step, required, max_foods, time_limit, extra, fast=fast)
+    alloc_sub, _ = _solve([foods[i] for i in keep], targets, step, required, max_foods, time_limit, extra, fast=fast, anti=anti)
     alloc = np.zeros((n, M))
     alloc[keep] = alloc_sub
     from nutrients import NUTRIENTS
@@ -379,7 +392,7 @@ def _misses(totals, targets):
                or ("goal" in t and totals[k] < t["goal"] * 0.98))
 
 
-def solve_day(foods, targets, step=0.5, required=(), max_foods=None, time_limit=10, extra=0):
+def solve_day(foods, targets, step=0.5, required=(), max_foods=None, time_limit=10, extra=0, anti=False):
     """foods need roles.annotate() fields. Returns (servings[n][M], totals-by-nutrient-key).
     `extra` loosens the per-meal food-count limits, so a required food that can't fit has room.
 
@@ -388,13 +401,13 @@ def solve_day(foods, targets, step=0.5, required=(), max_foods=None, time_limit=
     The pool is solved with a fast dive (about a second). When that leaves a target missed, the exact search
     runs too (several seconds) and the plan with fewer misses is kept."""
     try:
-        fast = _pooled(foods, targets, step, required, max_foods, time_limit, extra, True)
+        fast = _pooled(foods, targets, step, required, max_foods, time_limit, extra, True, anti)
     except RuntimeError:
-        return _pooled(foods, targets, step, required, max_foods, time_limit, extra, False)
+        return _pooled(foods, targets, step, required, max_foods, time_limit, extra, False, anti)
     if _misses(fast[1], targets) == 0:
         return fast
     try:
-        exact = _pooled(foods, targets, step, required, max_foods, time_limit, extra, False)
+        exact = _pooled(foods, targets, step, required, max_foods, time_limit, extra, False, anti)
     except RuntimeError:
         return fast
     return exact if _misses(exact[1], targets) <= _misses(fast[1], targets) else fast
