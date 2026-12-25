@@ -99,6 +99,7 @@ class PlanRequest(BaseModel):
     low_cost: bool = False                                  # prefer the cheapest plan that still meets the targets
     low_fodmap: bool = False                                # only foods rated low FODMAP, with daily caps
     anti_inflammatory: bool = False                         # also push the Dietary Inflammatory Index down (dii.py)
+    supplements: bool = False                               # takes B12 and vitamin D: the plan doesn't chase them from food
     days: int = Field(default=4, ge=1, le=14)               # how many days the grocery basket covers
 
 
@@ -204,6 +205,18 @@ def swap_hint(dropped, foods, ep, k=2):
     return f" Closest swaps in this plan's pool: {', '.join(picks[:3])}." if picks else ""
 
 
+SUPPLEMENT_KEYS = ("vit_b12", "vit_d")   # the "I take B12 and vitamin D" option
+
+
+def supplement_rows(rows, supplemented):
+    """Nutrients a supplement covers keep their targets on show, with status "supplement" instead of a miss."""
+    for r in rows:
+        if r["key"] in supplemented:
+            r.update({c: supplemented[r["key"]][c] for c in ("min", "goal", "max") if c in supplemented[r["key"]]})
+            r["status"] = "supplement"
+    return rows
+
+
 def dii_report(used, day, anti):
     """The day's Dietary Inflammatory Index as eaten: foods plus the suggested seasonings."""
     total = {k: sum(dii.intake(f, k) * servings for f, servings in used) for k in dii.table()}
@@ -288,6 +301,7 @@ def build_plan(req):
         # Pushing iron toward the upper limit is for plant-based eaters: non-heme iron is absorbed less
         # as stores fill. Meat and fish add heme iron, which isn't regulated that way.
         targets["iron"] = {k: v for k, v in targets["iron"].items() if k not in ("push", "weight")}
+    supplemented = {k: targets.pop(k) for k in SUPPLEMENT_KEYS if k in targets} if req.supplements else {}
 
     try:
         liked = [liked_food(item, ep) for item in req.liked]
@@ -379,7 +393,7 @@ def build_plan(req):
                     "lbm_source": info["lbm_source"], "protein": targets["protein"]},
         "meals": day["meals"], "spread": day["spread"], "basket": grocery,
         "dii": dii_report(used, day, req.anti_inflammatory),
-        "nutrients": optimize.nutrient_rows(totals, targets),
+        "nutrients": supplement_rows(optimize.nutrient_rows(totals, targets), supplemented),
         "gaps": optimize.data_gaps(used, totals, targets, req.diet),
         "liked": [{"fdc_id": f["fdc_id"], "name": f["name"], "description": f["description"],
                    "serving": f"{f['label']} ({f['serving_g']:.0f} g)", "pairs_as": f["epicure"],

@@ -55,7 +55,8 @@ MIP_GAP = 0.05
 HARD_MIN = {"sodium"}     # minimums the plan must meet, never traded off (iodized salt makes this always reachable)
 HARD_MARGIN = 1.02        # aimed 2% above the minimum so rounding to whole grams can't land under it
 DIVE_DROP, DIVE_LOCK = 0.02, 2   # fraction of use below which the dive drops a food; foods locked in per round
-POOL = 24                 # foods the exact solve searches (the rest are screened by the LP first)
+EXACT_LIMIT = 3.0          # seconds the exact search gets after the dive (it rarely improves past this)
+POOL = 18                 # foods the exact solve searches (the rest are screened by the LP first)
 CLASH_BELOW = 0.075       # Epicure cosine under this = the two foods don't go together (oats ~ mushroom is -0.002;
 PAIR_ROLES = {"starch", "fruit", "veg", "protein"}   # egg ~ spinach, the weakest pair people eat, is 0.08)
 MAX_PER_MEAL = 6
@@ -374,7 +375,8 @@ def _pooled(foods, targets, step, required, max_foods, time_limit, extra, fast, 
     n = len(foods)
     amount = x[:n * M].reshape(n, M).sum(axis=1) / np.array([max(1, _max_servings(f, step) / step) for f in foods])
     wanted = amount + x[W:W + n] * 1e-3                       # servings used, as a share of the cap; ties by food-used
-    must = {i for i, f in enumerate(foods) if f.get("always") or f.get("force") or f["name"] in required}
+    # seasonings (iodized salt) always stay in the pool: a few grams barely register as "wanted", but sodium depends on them
+    must = {i for i, f in enumerate(foods) if f.get("always") or f.get("force") or f["name"] in required or f["role"] == "seasoning"}
     keep = sorted(must | set(np.argsort(-wanted)[:POOL]))
     alloc_sub, _ = _solve([foods[i] for i in keep], targets, step, required, max_foods, time_limit, extra, fast=fast, anti=anti)
     alloc = np.zeros((n, M))
@@ -407,7 +409,29 @@ def solve_day(foods, targets, step=0.5, required=(), max_foods=None, time_limit=
     if _misses(fast[1], targets) == 0:
         return fast
     try:
-        exact = _pooled(foods, targets, step, required, max_foods, time_limit, extra, False, anti)
+        exact = _pooled(foods, targets, step, required, max_foods, min(time_limit, EXACT_LIMIT), extra, False, anti)
     except RuntimeError:
         return fast
-    return exact if _misses(exact[1], targets) <= _misses(fast[1], targets) else fast
+    return exact if _shortfall(exact[1], targets) <= _shortfall(fast[1], targets) else fast
+
+
+DEEP_MIN_PCT, DEEP_MIN_MULT = 10.0, 4.0
+
+
+def _shortfall(totals, targets):
+    """How far a day is off its targets, weighted like the solve: % under each minimum, % under each goal
+    (x GOAL_PENALTY_MULT), % over each maximum (x MAX_PENALTY_MULT). Fat 76% over its limit weighs far more than
+    sodium 3% under its goal, where a count of misses treats them alike."""
+    out = 0.0
+    for k, t in targets.items():
+        if k in CONTAMINANT_KEYS:
+            continue
+        x, w = totals[k], t.get("weight", 1.0)
+        if t.get("min"):   # a small dip under a minimum is a normal miss; past DEEP_MIN_PCT it counts DEEP_MIN_MULT times over
+            pct = max(0.0, t["min"] - x) / t["min"] * 100
+            out += w * (pct + (DEEP_MIN_MULT - 1) * max(0.0, pct - DEEP_MIN_PCT))
+        if t.get("goal"):
+            out += w * GOAL_PENALTY_MULT * max(0.0, t["goal"] - x) / t["goal"] * 100
+        if t.get("max"):
+            out += w * MAX_PENALTY_MULT * max(0.0, x - t["max"]) / t["max"] * 100
+    return out

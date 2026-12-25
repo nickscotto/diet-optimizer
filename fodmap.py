@@ -1,6 +1,6 @@
 """Low-FODMAP mode: only Aldi food types that Monash University rates low FODMAP, limited to one Monash serving per
-sitting. The values are from memory of the Monash app, so check them against the current app (it revises ratings)
-before relying on them for a medical elimination diet. Anything not listed here, including foods you add
+sitting. The values come from the sources listed above LOW, which relay the Monash app; check the current app (it revises
+ratings) before relying on them for a medical elimination diet. Anything not listed here, including foods you add
 yourself, is left out.
 
 Two rules follow from how FODMAPs work:
@@ -12,27 +12,34 @@ import aldi
 
 SITTINGS = 2   # servings of a borderline food allowed per day (one per sitting, two sittings)
 
-# type label -> most grams in one sitting (None = no FODMAP-driven limit).
+# type label -> most grams in one sitting (None = no FODMAP-driven limit). Sources, checked 2026-12-24:
+#   Diet vs Disease "Ultimate Low FODMAP food list" (2021, from the Monash app; servings per sitting, in cups or pieces,
+#     converted to grams here): https://www.dietvsdisease.org/wp-content/uploads/2021/06/Ultimate-Low-FODMAP-food-list-DvD-Community.pdf
+#   George Eats, nuts and seeds from the Monash app as of August 2026: https://georgeats.com/posts/resources/low-fodmap-nuts-and-seeds/
+# Where the list gives a smaller serve than the earlier values here, the list's is used; where it says "no limit" and
+# the earlier value was stricter, the stricter value stays. Nuts and seeds use the 2026 figures.
 LOW = {
     # vegetables
-    "carrots": None, "spinach": 75, "kale": 75, "lettuce": None, "green beans": 75, "cucumber": None,
+    "carrots": None, "spinach": 30, "kale": 75, "lettuce": None, "green beans": 75, "cucumber": 60,
     "potatoes": None, "broccoli": 75, "bell peppers": 43, "zucchini": 65, "tomatoes": 65, "avocado": 30,
-    # fruit
-    "oranges": 130, "kiwi": 150, "strawberries": 65, "blueberries": 40, "raspberries": 60, "pineapple": 140,
-    "cantaloupe": 120, "grapes": 75, "orange juice": 62,
+    "cabbage": 75, "sweet potatoes": 75, "butternut squash": 70, "corn": 38, "brussels sprouts": 38, "sauerkraut": 15,
+    # fruit (bananas: half a ripe medium banana; a firm one is low at a whole banana)
+    "oranges": 130, "kiwi": 150, "strawberries": 65, "blueberries": 28, "raspberries": 40, "pineapple": 140,
+    "cantaloupe": 80, "grapes": 75, "orange juice": 62, "bananas": 59, "clementines": None,
     # meat, fish, eggs (no carbohydrate, so no FODMAPs when plain)
     "ground beef": None, "beef steak": None, "beef roast": None, "chicken breast": None, "chicken thigh": None,
     "turkey breast": None, "ground turkey": None, "pork loin": None, "ground pork": None, "salmon": None,
     "tilapia": None, "cod": None, "haddock": None, "pollock": None, "catfish": None, "rainbow trout": None,
     "shrimp": None, "canned tuna": None, "canned salmon": None, "sardines": None, "eggs": None,
-    # dairy: only hard, nearly lactose-free cheeses, small amounts
-    "cheddar": 40, "parmesan": 30, "swiss cheese": 40, "mozzarella": 40,
+    # dairy: hard, nearly lactose-free cheeses and a little cottage cheese
+    "cheddar": 40, "parmesan": 30, "swiss cheese": 40, "mozzarella": 40, "cottage cheese": 56,
     # plant protein
     "tofu": 170, "edamame": 90, "chickpeas": 42, "lentils": 46,
     # grains
-    "oats": 52, "brown rice": None, "white rice": None, "quinoa": 155,
+    "oats": 45, "brown rice": None, "white rice": None, "quinoa": 155,
     # nuts, seeds, fats
-    "almonds": 12, "walnuts": 30, "peanuts": 32, "pecans": 20, "sunflower seeds": 15, "pumpkin seeds": 23,
+    "almonds": 22, "walnuts": 30, "peanuts": 28, "pecans": 268, "sunflower seeds": 15, "pumpkin seeds": 81,
+    "chia seeds": 36, "flaxseed": 16,
     "peanut butter": 32, "almond butter": 10, "olive oil": None, "canola oil": None, "salt": None,
 }
 

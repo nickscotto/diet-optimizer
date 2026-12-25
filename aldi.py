@@ -19,6 +19,7 @@ adds from the USDA search.
 """
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -139,6 +140,8 @@ TYPES = [
     ("pistachios", r"^pistachio", "pistachio"),
     ("sunflower seeds", r"^sunflower seed kernels", "sunflower"),
     ("pumpkin seeds", r"^pumpkin and squash seed kernels|^pumpkin seeds", "pumpkin seed"),
+    ("chia seeds", r"^chia seeds?|^seeds, chia", "chia"),
+    ("flaxseed", r"^(milled )?flaxseed(?! oil)|^seeds, flaxseed", "flax"),
     ("peanut butter", r"^peanut butter", "peanut butter"),
     ("almond butter", r"^almond butter", "almond butter"),
     ("olive oil", r"^olive oil", "olive oil"),
@@ -183,7 +186,11 @@ def _text(food):
 
 def type_of(food):
     """Label of the Aldi type this food belongs to, or None when Aldi doesn't sell it."""
-    name, text = food.get("name", "").lower().strip(), _text(food)
+    return _type_of(food.get("name", "").lower().strip(), _text(food))
+
+
+@lru_cache(maxsize=None)
+def _type_of(name, text):   # each plan checks ~1,000 foods against every type: cached, it's instant after the first
     for label, pattern, _ in TYPES:
         if re.search(pattern, name) or re.search(pattern, text):
             return label

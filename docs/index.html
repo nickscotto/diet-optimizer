@@ -187,6 +187,8 @@ footer a { color: inherit; }
         <div class="hint">Filters apply to every food. A food you add below that matches one is left out and the plan says so.</div>
         <label class="check"><input type="checkbox" id="fodmap"> Low FODMAP (as strict as possible)</label>
         <div class="hint">Uses only foods rated low FODMAP, with daily limits on the borderline ones. Foods you add that aren't rated are left out.</div>
+        <label class="check"><input type="checkbox" id="supps"> I take B12 and vitamin D</label>
+        <div class="hint">The plan stops chasing them from food and shows them as covered by your supplement.</div>
         <label class="check"><input type="checkbox" id="lowcost"> Lowest cost</label>
         <div class="hint">Picks the cheapest foods that still meet your targets, using the Aldi prices on file. Foods without a price count as average.</div>
         <label class="check"><input type="checkbox" id="anti"> Anti-inflammatory</label>
@@ -243,11 +245,12 @@ const n0 = x => Math.round(x).toLocaleString();
 
 const state = Object.assign({
   sex: "male", age: "", ft: "", inch: "", weight: "", waist: "", waistkind: "pants", activity: "moderate",
-  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false, anti: false,
+  goal: "22", deficit: 22, diet: "omnivore", avoid: [], liked: [], disliked: [], fodmap: false, lowcost: false, anti: false, supps: false,
 }, store.get("planner", {}));
 { const lc = document.getElementById("lowcost"); lc.checked = !!state.lowcost; lc.addEventListener("change", () => { state.lowcost = lc.checked; save(); }); }
 { const fm = document.getElementById("fodmap"); fm.checked = !!state.fodmap; fm.addEventListener("change", () => { state.fodmap = fm.checked; save(); }); }
 
+{ const sp = document.getElementById("supps"); sp.checked = !!state.supps; sp.addEventListener("change", () => { state.supps = sp.checked; save(); }); }
 { const an = document.getElementById("anti"); an.checked = !!state.anti; an.addEventListener("change", () => { state.anti = an.checked; save(); }); }
 
 function save() { store.set("planner", state); }
@@ -354,7 +357,7 @@ $("#form").addEventListener("submit", async e => {
       sex: state.sex, age: +state.age, height_in: (+state.ft) * 12 + (+state.inch || 0), weight_lb: +state.weight,
       waist_in: !womensSize() && state.waist ? +state.waist : null, pant_size: womensSize() && state.pant !== undefined && state.pant !== "" ? +state.pant : null, waist_kind: state.waistkind, activity: state.activity, deficit_pct: +state.deficit,
     },
-    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, anti_inflammatory: !!state.anti, liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
+    diet: state.diet, avoid: state.avoid, low_fodmap: !!state.fodmap, low_cost: !!state.lowcost, anti_inflammatory: !!state.anti, supplements: !!state.supps, liked: state.liked.map(f => ({ fdc_id: f.fdc_id, name: f.name })), disliked: state.disliked.map(f => f.type ? { type: f.type } : { fdc_id: f.fdc_id }),
     rotate: again ? rotate : [],
     days: Math.min(14, Math.max(1, Math.round(+$("#days").value) || 4)),
   };
@@ -407,7 +410,7 @@ function render(d) {
     </ul></details>` : "";
   const spread = d.spread.map(s => `${+s.servings.toFixed(1)} × ${esc(s.label)} ${esc(s.name.toLowerCase())}`).join(", ");
   const fmt = x => x == null ? "" : Math.abs(x) >= 100 ? n0(x) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2);
-  const flag = { LOW: "low", HIGH: "over", "below goal": "under goal" };
+  const flag = { LOW: "low", HIGH: "over", "below goal": "under goal", supplement: "from your supplement" };
   const rows = d.nutrients.map(r => `<tr><td>${esc(r.label)}</td><td class="${r.status === "below goal" ? "below" : r.status}">${fmt(r.amount)} ${esc(r.unit)}${flag[r.status] ? " · " + flag[r.status] : ""}</td>
     <td>${fmt(r.min)}</td><td>${fmt(r.goal)}</td><td>${fmt(r.max)}</td></tr>`).join("");
   const liked = d.liked.length ? `<details open><summary>Your foods</summary><table><tr><th>Food</th><th>Serving</th><th>In plan</th></tr>${d.liked.map(f =>

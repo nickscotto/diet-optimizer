@@ -1,0 +1,3172 @@
+{
+"source": "Food.com RAW_recipes.csv (Majumder et al. 2019), recipe tags",
+"breakfast_recipes": 27309,
+"meal_recipes": 117857,
+"foods": {
+"acorn_squash": {
+"breakfast": 0.222,
+"breakfast_recipes": 13,
+"meal_recipes": 197
+},
+"adobo_sauce": {
+"breakfast": 0.209,
+"breakfast_recipes": 10,
+"meal_recipes": 163
+},
+"adobo_seasoning": {
+"breakfast": 0.271,
+"breakfast_recipes": 10,
+"meal_recipes": 116
+},
+"alfalfa_sprout": {
+"breakfast": 0.461,
+"breakfast_recipes": 22,
+"meal_recipes": 111
+},
+"alfredo_sauce": {
+"breakfast": 0.155,
+"breakfast_recipes": 13,
+"meal_recipes": 306
+},
+"allspice": {
+"breakfast": 0.527,
+"breakfast_recipes": 314,
+"meal_recipes": 1214
+},
+"almond": {
+"breakfast": 0.706,
+"breakfast_recipes": 1168,
+"meal_recipes": 2095
+},
+"almond_butter": {
+"breakfast": 0.845,
+"breakfast_recipes": 29,
+"meal_recipes": 23
+},
+"almond_milk": {
+"breakfast": 0.933,
+"breakfast_recipes": 55,
+"meal_recipes": 17
+},
+"almond_paste": {
+"breakfast": 0.96,
+"breakfast_recipes": 28,
+"meal_recipes": 5
+},
+"amaretto": {
+"breakfast": 0.901,
+"breakfast_recipes": 40,
+"meal_recipes": 19
+},
+"american_cheese": {
+"breakfast": 0.504,
+"breakfast_recipes": 123,
+"meal_recipes": 522
+},
+"ancho_chile": {
+"breakfast": 0.319,
+"breakfast_recipes": 18,
+"meal_recipes": 166
+},
+"anchovy": {
+"breakfast": 0.375,
+"breakfast_recipes": 58,
+"meal_recipes": 418
+},
+"andouille_sausage": {
+"breakfast": 0.232,
+"breakfast_recipes": 12,
+"meal_recipes": 171
+},
+"anise": {
+"breakfast": 0.552,
+"breakfast_recipes": 26,
+"meal_recipes": 91
+},
+"apple": {
+"breakfast": 0.693,
+"breakfast_recipes": 1545,
+"meal_recipes": 2954
+},
+"apple_cider": {
+"breakfast": 0.518,
+"breakfast_recipes": 68,
+"meal_recipes": 273
+},
+"apple_cider_vinegar": {
+"breakfast": 0.333,
+"breakfast_recipes": 98,
+"meal_recipes": 849
+},
+"apple_pie_spice": {
+"breakfast": 0.928,
+"breakfast_recipes": 27,
+"meal_recipes": 9
+},
+"apricot": {
+"breakfast": 0.65,
+"breakfast_recipes": 283,
+"meal_recipes": 657
+},
+"arrowroot": {
+"breakfast": 0.407,
+"breakfast_recipes": 7,
+"meal_recipes": 44
+},
+"artichoke": {
+"breakfast": 0.423,
+"breakfast_recipes": 179,
+"meal_recipes": 1053
+},
+"arugula": {
+"breakfast": 0.362,
+"breakfast_recipes": 58,
+"meal_recipes": 442
+},
+"asafoetida": {
+"breakfast": 0.277,
+"breakfast_recipes": 7,
+"meal_recipes": 79
+},
+"asiago_cheese": {
+"breakfast": 0.442,
+"breakfast_recipes": 55,
+"meal_recipes": 300
+},
+"asparagus": {
+"breakfast": 0.472,
+"breakfast_recipes": 299,
+"meal_recipes": 1441
+},
+"avocado": {
+"breakfast": 0.435,
+"breakfast_recipes": 351,
+"meal_recipes": 1969
+},
+"bacon": {
+"breakfast": 0.517,
+"breakfast_recipes": 1567,
+"meal_recipes": 6311
+},
+"bagel": {
+"breakfast": 0.845,
+"breakfast_recipes": 71,
+"meal_recipes": 56
+},
+"baked_beans": {
+"breakfast": 0.242,
+"breakfast_recipes": 16,
+"meal_recipes": 216
+},
+"baking_powder": {
+"breakfast": 0.929,
+"breakfast_recipes": 4848,
+"meal_recipes": 1598
+},
+"baking_soda": {
+"breakfast": 0.932,
+"breakfast_recipes": 3028,
+"meal_recipes": 951
+},
+"balsamic_vinegar": {
+"breakfast": 0.296,
+"breakfast_recipes": 283,
+"meal_recipes": 2900
+},
+"bamboo_shoot": {
+"breakfast": 0.111,
+"breakfast_recipes": 6,
+"meal_recipes": 208
+},
+"banana": {
+"breakfast": 0.915,
+"breakfast_recipes": 1751,
+"meal_recipes": 706
+},
+"banana_pepper": {
+"breakfast": 0.394,
+"breakfast_recipes": 8,
+"meal_recipes": 53
+},
+"barbecue_sauce": {
+"breakfast": 0.123,
+"breakfast_recipes": 42,
+"meal_recipes": 1290
+},
+"barley": {
+"breakfast": 0.293,
+"breakfast_recipes": 59,
+"meal_recipes": 613
+},
+"basil": {
+"breakfast": 0.308,
+"breakfast_recipes": 956,
+"meal_recipes": 9259
+},
+"basmati_rice": {
+"breakfast": 0.113,
+"breakfast_recipes": 14,
+"meal_recipes": 472
+},
+"bay_leaf": {
+"breakfast": 0.141,
+"breakfast_recipes": 108,
+"meal_recipes": 2837
+},
+"bean": {
+"breakfast": 0.221,
+"breakfast_recipes": 340,
+"meal_recipes": 5180
+},
+"bean_sprout": {
+"breakfast": 0.274,
+"breakfast_recipes": 41,
+"meal_recipes": 470
+},
+"beef": {
+"breakfast": 0.147,
+"breakfast_recipes": 501,
+"meal_recipes": 12547
+},
+"beer": {
+"breakfast": 0.182,
+"breakfast_recipes": 59,
+"meal_recipes": 1143
+},
+"beet": {
+"breakfast": 0.286,
+"breakfast_recipes": 45,
+"meal_recipes": 486
+},
+"bell_pepper": {
+"breakfast": 0.318,
+"breakfast_recipes": 922,
+"meal_recipes": 8525
+},
+"berry": {
+"breakfast": 0.877,
+"breakfast_recipes": 201,
+"meal_recipes": 122
+},
+"birds_eye_chili": {
+"breakfast": 0.177,
+"breakfast_recipes": 2,
+"meal_recipes": 40
+},
+"biscuit": {
+"breakfast": 0.746,
+"breakfast_recipes": 282,
+"meal_recipes": 415
+},
+"black_bean": {
+"breakfast": 0.163,
+"breakfast_recipes": 93,
+"meal_recipes": 2066
+},
+"black_eyed_pea": {
+"breakfast": 0.235,
+"breakfast_recipes": 15,
+"meal_recipes": 211
+},
+"black_olive": {
+"breakfast": 0.372,
+"breakfast_recipes": 191,
+"meal_recipes": 1391
+},
+"black_pepper": {
+"breakfast": 0.325,
+"breakfast_recipes": 2150,
+"meal_recipes": 19274
+},
+"black_sesame_seed": {
+"breakfast": 0.316,
+"breakfast_recipes": 17,
+"meal_recipes": 159
+},
+"blackberry": {
+"breakfast": 0.898,
+"breakfast_recipes": 108,
+"meal_recipes": 53
+},
+"blackening_seasoning": {
+"breakfast": 0.509,
+"breakfast_recipes": 6,
+"meal_recipes": 25
+},
+"blood_orange": {
+"breakfast": 0.509,
+"breakfast_recipes": 6,
+"meal_recipes": 25
+},
+"blue_cheese": {
+"breakfast": 0.418,
+"breakfast_recipes": 132,
+"meal_recipes": 793
+},
+"blueberry": {
+"breakfast": 0.945,
+"breakfast_recipes": 902,
+"meal_recipes": 228
+},
+"bok_choy": {
+"breakfast": 0.07,
+"breakfast_recipes": 6,
+"meal_recipes": 346
+},
+"bone": {
+"breakfast": 0.066,
+"breakfast_recipes": 4,
+"meal_recipes": 246
+},
+"bouquet_garni": {
+"breakfast": 0.12,
+"breakfast_recipes": 2,
+"meal_recipes": 63
+},
+"bourbon": {
+"breakfast": 0.443,
+"breakfast_recipes": 36,
+"meal_recipes": 195
+},
+"boursin_cheese": {
+"breakfast": 0.532,
+"breakfast_recipes": 10,
+"meal_recipes": 38
+},
+"bran": {
+"breakfast": 0.952,
+"breakfast_recipes": 371,
+"meal_recipes": 80
+},
+"brandy": {
+"breakfast": 0.601,
+"breakfast_recipes": 89,
+"meal_recipes": 255
+},
+"bratwurst": {
+"breakfast": 0.119,
+"breakfast_recipes": 4,
+"meal_recipes": 128
+},
+"bread": {
+"breakfast": 0.662,
+"breakfast_recipes": 2062,
+"meal_recipes": 4545
+},
+"brie_cheese": {
+"breakfast": 0.71,
+"breakfast_recipes": 81,
+"meal_recipes": 143
+},
+"brine": {
+"breakfast": 0.431,
+"breakfast_recipes": 10,
+"meal_recipes": 57
+},
+"broccoli": {
+"breakfast": 0.313,
+"breakfast_recipes": 358,
+"meal_recipes": 3399
+},
+"broccoli_rabe": {
+"breakfast": 0.091,
+"breakfast_recipes": 1,
+"meal_recipes": 43
+},
+"broth": {
+"breakfast": 0.124,
+"breakfast_recipes": 209,
+"meal_recipes": 6373
+},
+"brown_rice": {
+"breakfast": 0.231,
+"breakfast_recipes": 38,
+"meal_recipes": 547
+},
+"brown_sugar": {
+"breakfast": 0.641,
+"breakfast_recipes": 2616,
+"meal_recipes": 6330
+},
+"browning_sauce": {
+"breakfast": 0.318,
+"breakfast_recipes": 4,
+"meal_recipes": 37
+},
+"brussels_sprout": {
+"breakfast": 0.055,
+"breakfast_recipes": 2,
+"meal_recipes": 147
+},
+"buffalo_wing_sauce": {
+"breakfast": 0.167,
+"breakfast_recipes": 2,
+"meal_recipes": 43
+},
+"bulgur": {
+"breakfast": 0.358,
+"breakfast_recipes": 16,
+"meal_recipes": 124
+},
+"butter": {
+"breakfast": 0.591,
+"breakfast_recipes": 9198,
+"meal_recipes": 27449
+},
+"buttermilk": {
+"breakfast": 0.848,
+"breakfast_recipes": 1231,
+"meal_recipes": 953
+},
+"butternut_squash": {
+"breakfast": 0.159,
+"breakfast_recipes": 31,
+"meal_recipes": 707
+},
+"butterscotch": {
+"breakfast": 0.791,
+"breakfast_recipes": 43,
+"meal_recipes": 49
+},
+"cabbage": {
+"breakfast": 0.197,
+"breakfast_recipes": 163,
+"meal_recipes": 2864
+},
+"caesar_dressing": {
+"breakfast": 0.312,
+"breakfast_recipes": 15,
+"meal_recipes": 143
+},
+"cajun_seasoning": {
+"breakfast": 0.259,
+"breakfast_recipes": 44,
+"meal_recipes": 542
+},
+"calvados": {
+"breakfast": 0.608,
+"breakfast_recipes": 9,
+"meal_recipes": 25
+},
+"camembert_cheese": {
+"breakfast": 0.543,
+"breakfast_recipes": 8,
+"meal_recipes": 29
+},
+"canadian_bacon": {
+"breakfast": 0.8,
+"breakfast_recipes": 92,
+"meal_recipes": 99
+},
+"candy": {
+"breakfast": 0.615,
+"breakfast_recipes": 60,
+"meal_recipes": 162
+},
+"cannellini_bean": {
+"breakfast": 0.192,
+"breakfast_recipes": 28,
+"meal_recipes": 508
+},
+"canola_oil": {
+"breakfast": 0.564,
+"breakfast_recipes": 703,
+"meal_recipes": 2349
+},
+"cantaloupe": {
+"breakfast": 0.79,
+"breakfast_recipes": 102,
+"meal_recipes": 117
+},
+"caper": {
+"breakfast": 0.359,
+"breakfast_recipes": 153,
+"meal_recipes": 1179
+},
+"caramel": {
+"breakfast": 0.809,
+"breakfast_recipes": 54,
+"meal_recipes": 55
+},
+"caraway_seed": {
+"breakfast": 0.32,
+"breakfast_recipes": 56,
+"meal_recipes": 513
+},
+"cardamom": {
+"breakfast": 0.575,
+"breakfast_recipes": 254,
+"meal_recipes": 810
+},
+"carob": {
+"breakfast": 0.896,
+"breakfast_recipes": 20,
+"meal_recipes": 10
+},
+"carrot": {
+"breakfast": 0.208,
+"breakfast_recipes": 761,
+"meal_recipes": 12483
+},
+"cashew": {
+"breakfast": 0.426,
+"breakfast_recipes": 110,
+"meal_recipes": 640
+},
+"catfish": {
+"breakfast": 0.135,
+"breakfast_recipes": 6,
+"meal_recipes": 166
+},
+"cauliflower": {
+"breakfast": 0.224,
+"breakfast_recipes": 92,
+"meal_recipes": 1379
+},
+"cayenne_pepper": {
+"breakfast": 0.346,
+"breakfast_recipes": 563,
+"meal_recipes": 4596
+},
+"celeriac": {
+"breakfast": 0.174,
+"breakfast_recipes": 2,
+"meal_recipes": 41
+},
+"celery": {
+"breakfast": 0.232,
+"breakfast_recipes": 747,
+"meal_recipes": 10683
+},
+"celery_seed": {
+"breakfast": 0.231,
+"breakfast_recipes": 57,
+"meal_recipes": 820
+},
+"cereal": {
+"breakfast": 0.791,
+"breakfast_recipes": 399,
+"meal_recipes": 455
+},
+"champagne": {
+"breakfast": 0.856,
+"breakfast_recipes": 65,
+"meal_recipes": 47
+},
+"champagne_vinegar": {
+"breakfast": 0.508,
+"breakfast_recipes": 16,
+"meal_recipes": 67
+},
+"chayote": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 33
+},
+"cheddar_cheese": {
+"breakfast": 0.526,
+"breakfast_recipes": 1560,
+"meal_recipes": 6070
+},
+"cheese": {
+"breakfast": 0.508,
+"breakfast_recipes": 2710,
+"meal_recipes": 11346
+},
+"cherry": {
+"breakfast": 0.779,
+"breakfast_recipes": 296,
+"meal_recipes": 362
+},
+"chervil": {
+"breakfast": 0.487,
+"breakfast_recipes": 13,
+"meal_recipes": 59
+},
+"chestnut": {
+"breakfast": 0.249,
+"breakfast_recipes": 26,
+"meal_recipes": 338
+},
+"chicken": {
+"breakfast": 0.167,
+"breakfast_recipes": 1140,
+"meal_recipes": 24521
+},
+"chicken_broth": {
+"breakfast": 0.142,
+"breakfast_recipes": 269,
+"meal_recipes": 7036
+},
+"chickpea": {
+"breakfast": 0.24,
+"breakfast_recipes": 73,
+"meal_recipes": 995
+},
+"chili_garlic_sauce": {
+"breakfast": 0.298,
+"breakfast_recipes": 34,
+"meal_recipes": 345
+},
+"chili_oil": {
+"breakfast": 0.334,
+"breakfast_recipes": 13,
+"meal_recipes": 112
+},
+"chili_paste": {
+"breakfast": 0.256,
+"breakfast_recipes": 21,
+"meal_recipes": 263
+},
+"chili_pepper": {
+"breakfast": 0.275,
+"breakfast_recipes": 144,
+"meal_recipes": 1641
+},
+"chili_powder": {
+"breakfast": 0.174,
+"breakfast_recipes": 287,
+"meal_recipes": 5861
+},
+"chili_sauce": {
+"breakfast": 0.283,
+"breakfast_recipes": 64,
+"meal_recipes": 700
+},
+"chipotle_pepper": {
+"breakfast": 0.18,
+"breakfast_recipes": 9,
+"meal_recipes": 177
+},
+"chive": {
+"breakfast": 0.505,
+"breakfast_recipes": 506,
+"meal_recipes": 2142
+},
+"chocolate": {
+"breakfast": 0.836,
+"breakfast_recipes": 917,
+"meal_recipes": 775
+},
+"chorizo": {
+"breakfast": 0.463,
+"breakfast_recipes": 5,
+"meal_recipes": 25
+},
+"chutney": {
+"breakfast": 0.396,
+"breakfast_recipes": 41,
+"meal_recipes": 270
+},
+"ciabatta": {
+"breakfast": 0.517,
+"breakfast_recipes": 29,
+"meal_recipes": 117
+},
+"cinnamon": {
+"breakfast": 0.829,
+"breakfast_recipes": 4910,
+"meal_recipes": 4370
+},
+"clam": {
+"breakfast": 0.224,
+"breakfast_recipes": 32,
+"meal_recipes": 479
+},
+"clove": {
+"breakfast": 0.263,
+"breakfast_recipes": 2414,
+"meal_recipes": 29245
+},
+"club_soda": {
+"breakfast": 0.93,
+"breakfast_recipes": 71,
+"meal_recipes": 23
+},
+"cocoa_powder": {
+"breakfast": 0.846,
+"breakfast_recipes": 250,
+"meal_recipes": 196
+},
+"coconut": {
+"breakfast": 0.753,
+"breakfast_recipes": 587,
+"meal_recipes": 831
+},
+"coconut_cream": {
+"breakfast": 0.436,
+"breakfast_recipes": 19,
+"meal_recipes": 106
+},
+"coconut_milk": {
+"breakfast": 0.315,
+"breakfast_recipes": 108,
+"meal_recipes": 1013
+},
+"coconut_oil": {
+"breakfast": 0.669,
+"breakfast_recipes": 45,
+"meal_recipes": 96
+},
+"cod": {
+"breakfast": 0.14,
+"breakfast_recipes": 4,
+"meal_recipes": 106
+},
+"coffee": {
+"breakfast": 0.875,
+"breakfast_recipes": 351,
+"meal_recipes": 217
+},
+"cognac": {
+"breakfast": 0.418,
+"breakfast_recipes": 20,
+"meal_recipes": 120
+},
+"cola": {
+"breakfast": 0.153,
+"breakfast_recipes": 6,
+"meal_recipes": 143
+},
+"colby_cheese": {
+"breakfast": 0.49,
+"breakfast_recipes": 20,
+"meal_recipes": 90
+},
+"collard_green": {
+"breakfast": 0.191,
+"breakfast_recipes": 6,
+"meal_recipes": 110
+},
+"condensed_milk": {
+"breakfast": 0.649,
+"breakfast_recipes": 9,
+"meal_recipes": 21
+},
+"consomme": {
+"breakfast": 0.113,
+"breakfast_recipes": 6,
+"meal_recipes": 204
+},
+"cooking_spray": {
+"breakfast": 0.575,
+"breakfast_recipes": 526,
+"meal_recipes": 1681
+},
+"coriander": {
+"breakfast": 0.239,
+"breakfast_recipes": 270,
+"meal_recipes": 3701
+},
+"corn": {
+"breakfast": 0.233,
+"breakfast_recipes": 400,
+"meal_recipes": 5681
+},
+"corn_flakes": {
+"breakfast": 0.598,
+"breakfast_recipes": 90,
+"meal_recipes": 261
+},
+"corn_oil": {
+"breakfast": 0.458,
+"breakfast_recipes": 45,
+"meal_recipes": 230
+},
+"corn_syrup": {
+"breakfast": 0.729,
+"breakfast_recipes": 81,
+"meal_recipes": 130
+},
+"corn_tortilla": {
+"breakfast": 0.344,
+"breakfast_recipes": 104,
+"meal_recipes": 857
+},
+"cornbread": {
+"breakfast": 0.348,
+"breakfast_recipes": 39,
+"meal_recipes": 315
+},
+"corned_beef": {
+"breakfast": 0.516,
+"breakfast_recipes": 39,
+"meal_recipes": 158
+},
+"cornmeal": {
+"breakfast": 0.627,
+"breakfast_recipes": 418,
+"meal_recipes": 1071
+},
+"cornstarch": {
+"breakfast": 0.361,
+"breakfast_recipes": 506,
+"meal_recipes": 3864
+},
+"cotija_cheese": {
+"breakfast": 0.231,
+"breakfast_recipes": 3,
+"meal_recipes": 43
+},
+"cottage_cheese": {
+"breakfast": 0.619,
+"breakfast_recipes": 186,
+"meal_recipes": 494
+},
+"couscous": {
+"breakfast": 0.28,
+"breakfast_recipes": 62,
+"meal_recipes": 687
+},
+"crab": {
+"breakfast": 0.389,
+"breakfast_recipes": 23,
+"meal_recipes": 156
+},
+"cracker": {
+"breakfast": 0.495,
+"breakfast_recipes": 268,
+"meal_recipes": 1180
+},
+"cranberry": {
+"breakfast": 0.721,
+"breakfast_recipes": 674,
+"meal_recipes": 1125
+},
+"cranberry_sauce": {
+"breakfast": 0.412,
+"breakfast_recipes": 18,
+"meal_recipes": 111
+},
+"cream": {
+"breakfast": 0.586,
+"breakfast_recipes": 2309,
+"meal_recipes": 7026
+},
+"cream_cheese": {
+"breakfast": 0.741,
+"breakfast_recipes": 1411,
+"meal_recipes": 2128
+},
+"cream_of_celery_soup": {
+"breakfast": 0.218,
+"breakfast_recipes": 26,
+"meal_recipes": 403
+},
+"cream_of_chicken_soup": {
+"breakfast": 0.211,
+"breakfast_recipes": 83,
+"meal_recipes": 1343
+},
+"cream_of_mushroom_soup": {
+"breakfast": 0.177,
+"breakfast_recipes": 93,
+"meal_recipes": 1863
+},
+"cream_of_tartar": {
+"breakfast": 0.89,
+"breakfast_recipes": 105,
+"meal_recipes": 56
+},
+"creme_fraiche": {
+"breakfast": 0.462,
+"breakfast_recipes": 48,
+"meal_recipes": 241
+},
+"creole_seasoning": {
+"breakfast": 0.27,
+"breakfast_recipes": 26,
+"meal_recipes": 303
+},
+"crepe": {
+"breakfast": 0.759,
+"breakfast_recipes": 19,
+"meal_recipes": 26
+},
+"crescent_roll": {
+"breakfast": 0.8,
+"breakfast_recipes": 277,
+"meal_recipes": 298
+},
+"croissant": {
+"breakfast": 0.833,
+"breakfast_recipes": 52,
+"meal_recipes": 45
+},
+"crouton": {
+"breakfast": 0.413,
+"breakfast_recipes": 70,
+"meal_recipes": 430
+},
+"cucumber": {
+"breakfast": 0.366,
+"breakfast_recipes": 366,
+"meal_recipes": 2736
+},
+"cumin": {
+"breakfast": 0.204,
+"breakfast_recipes": 537,
+"meal_recipes": 9020
+},
+"curd": {
+"breakfast": 0.71,
+"breakfast_recipes": 25,
+"meal_recipes": 44
+},
+"curry": {
+"breakfast": 0.241,
+"breakfast_recipes": 41,
+"meal_recipes": 556
+},
+"curry_paste": {
+"breakfast": 0.16,
+"breakfast_recipes": 6,
+"meal_recipes": 136
+},
+"curry_powder": {
+"breakfast": 0.262,
+"breakfast_recipes": 189,
+"meal_recipes": 2295
+},
+"dark_soy_sauce": {
+"breakfast": 0.114,
+"breakfast_recipes": 40,
+"meal_recipes": 1336
+},
+"dashi": {
+"breakfast": 0.142,
+"breakfast_recipes": 2,
+"meal_recipes": 52
+},
+"date": {
+"breakfast": 0.824,
+"breakfast_recipes": 202,
+"meal_recipes": 186
+},
+"dill": {
+"breakfast": 0.438,
+"breakfast_recipes": 550,
+"meal_recipes": 3048
+},
+"dough": {
+"breakfast": 0.652,
+"breakfast_recipes": 228,
+"meal_recipes": 526
+},
+"duck": {
+"breakfast": 0.15,
+"breakfast_recipes": 6,
+"meal_recipes": 147
+},
+"edamame": {
+"breakfast": 0.195,
+"breakfast_recipes": 7,
+"meal_recipes": 125
+},
+"egg": {
+"breakfast": 0.795,
+"breakfast_recipes": 12596,
+"meal_recipes": 13986
+},
+"egg_noodle": {
+"breakfast": 0.109,
+"breakfast_recipes": 18,
+"meal_recipes": 636
+},
+"egg_substitute": {
+"breakfast": 0.864,
+"breakfast_recipes": 218,
+"meal_recipes": 148
+},
+"egg_white": {
+"breakfast": 0.8,
+"breakfast_recipes": 964,
+"meal_recipes": 1041
+},
+"egg_yolk": {
+"breakfast": 0.753,
+"breakfast_recipes": 540,
+"meal_recipes": 765
+},
+"eggnog": {
+"breakfast": 0.977,
+"breakfast_recipes": 39,
+"meal_recipes": 4
+},
+"eggplant": {
+"breakfast": 0.244,
+"breakfast_recipes": 93,
+"meal_recipes": 1243
+},
+"enchilada_sauce": {
+"breakfast": 0.193,
+"breakfast_recipes": 27,
+"meal_recipes": 486
+},
+"endive": {
+"breakfast": 0.454,
+"breakfast_recipes": 16,
+"meal_recipes": 83
+},
+"english_muffin": {
+"breakfast": 0.899,
+"breakfast_recipes": 191,
+"meal_recipes": 93
+},
+"epazote": {
+"breakfast": 0.236,
+"breakfast_recipes": 2,
+"meal_recipes": 28
+},
+"escarole": {
+"breakfast": 0.257,
+"breakfast_recipes": 6,
+"meal_recipes": 75
+},
+"evaporated_milk": {
+"breakfast": 0.512,
+"breakfast_recipes": 186,
+"meal_recipes": 766
+},
+"fajita_seasoning": {
+"breakfast": 0.242,
+"breakfast_recipes": 6,
+"meal_recipes": 81
+},
+"fava_bean": {
+"breakfast": 0.457,
+"breakfast_recipes": 8,
+"meal_recipes": 41
+},
+"fennel": {
+"breakfast": 0.28,
+"breakfast_recipes": 44,
+"meal_recipes": 488
+},
+"fennel_seed": {
+"breakfast": 0.279,
+"breakfast_recipes": 44,
+"meal_recipes": 491
+},
+"fenugreek_seed": {
+"breakfast": 0.207,
+"breakfast_recipes": 6,
+"meal_recipes": 99
+},
+"feta_cheese": {
+"breakfast": 0.453,
+"breakfast_recipes": 336,
+"meal_recipes": 1754
+},
+"fig": {
+"breakfast": 0.69,
+"breakfast_recipes": 63,
+"meal_recipes": 122
+},
+"file_powder": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 35
+},
+"fish": {
+"breakfast": 0.163,
+"breakfast_recipes": 48,
+"meal_recipes": 1067
+},
+"fish_sauce": {
+"breakfast": 0.148,
+"breakfast_recipes": 40,
+"meal_recipes": 990
+},
+"fish_stock": {
+"breakfast": 0.265,
+"breakfast_recipes": 9,
+"meal_recipes": 108
+},
+"five_spice_powder": {
+"breakfast": 0.159,
+"breakfast_recipes": 17,
+"meal_recipes": 389
+},
+"flounder": {
+"breakfast": 0.037,
+"breakfast_recipes": 1,
+"meal_recipes": 113
+},
+"flour": {
+"breakfast": 0.702,
+"breakfast_recipes": 8529,
+"meal_recipes": 15621
+},
+"flour_tortilla": {
+"breakfast": 0.465,
+"breakfast_recipes": 268,
+"meal_recipes": 1333
+},
+"fontina_cheese": {
+"breakfast": 0.396,
+"breakfast_recipes": 28,
+"meal_recipes": 184
+},
+"food_coloring": {
+"breakfast": 0.747,
+"breakfast_recipes": 78,
+"meal_recipes": 114
+},
+"french_dressing": {
+"breakfast": 0.261,
+"breakfast_recipes": 8,
+"meal_recipes": 98
+},
+"frisee": {
+"breakfast": 0.611,
+"breakfast_recipes": 8,
+"meal_recipes": 22
+},
+"frosting": {
+"breakfast": 0.896,
+"breakfast_recipes": 34,
+"meal_recipes": 17
+},
+"fruit": {
+"breakfast": 0.878,
+"breakfast_recipes": 416,
+"meal_recipes": 249
+},
+"fruit_cocktail": {
+"breakfast": 0.616,
+"breakfast_recipes": 16,
+"meal_recipes": 43
+},
+"galangal": {
+"breakfast": 0.132,
+"breakfast_recipes": 2,
+"meal_recipes": 57
+},
+"garam_masala": {
+"breakfast": 0.161,
+"breakfast_recipes": 32,
+"meal_recipes": 721
+},
+"garlic": {
+"breakfast": 0.261,
+"breakfast_recipes": 1854,
+"meal_recipes": 22701
+},
+"gelatin": {
+"breakfast": 0.651,
+"breakfast_recipes": 155,
+"meal_recipes": 358
+},
+"ghee": {
+"breakfast": 0.282,
+"breakfast_recipes": 21,
+"meal_recipes": 231
+},
+"gin": {
+"breakfast": 0.91,
+"breakfast_recipes": 21,
+"meal_recipes": 9
+},
+"ginger": {
+"breakfast": 0.36,
+"breakfast_recipes": 952,
+"meal_recipes": 7289
+},
+"ginger_ale": {
+"breakfast": 0.852,
+"breakfast_recipes": 60,
+"meal_recipes": 45
+},
+"gingersnap": {
+"breakfast": 0.412,
+"breakfast_recipes": 6,
+"meal_recipes": 37
+},
+"gluten_free_flour": {
+"breakfast": 0.8,
+"breakfast_recipes": 37,
+"meal_recipes": 40
+},
+"gnocchi": {
+"breakfast": 0.085,
+"breakfast_recipes": 2,
+"meal_recipes": 93
+},
+"goat_cheese": {
+"breakfast": 0.551,
+"breakfast_recipes": 126,
+"meal_recipes": 443
+},
+"golden_syrup": {
+"breakfast": 0.59,
+"breakfast_recipes": 13,
+"meal_recipes": 39
+},
+"gouda_cheese": {
+"breakfast": 0.476,
+"breakfast_recipes": 28,
+"meal_recipes": 133
+},
+"graham_cracker": {
+"breakfast": 0.724,
+"breakfast_recipes": 31,
+"meal_recipes": 51
+},
+"grand_marnier": {
+"breakfast": 0.831,
+"breakfast_recipes": 49,
+"meal_recipes": 43
+},
+"grape": {
+"breakfast": 0.616,
+"breakfast_recipes": 214,
+"meal_recipes": 576
+},
+"grapefruit": {
+"breakfast": 0.791,
+"breakfast_recipes": 107,
+"meal_recipes": 122
+},
+"grapeseed_oil": {
+"breakfast": 0.406,
+"breakfast_recipes": 16,
+"meal_recipes": 101
+},
+"gravy": {
+"breakfast": 0.203,
+"breakfast_recipes": 34,
+"meal_recipes": 575
+},
+"greek_seasoning": {
+"breakfast": 0.324,
+"breakfast_recipes": 11,
+"meal_recipes": 99
+},
+"green_bean": {
+"breakfast": 0.161,
+"breakfast_recipes": 59,
+"meal_recipes": 1331
+},
+"green_chili": {
+"breakfast": 0.403,
+"breakfast_recipes": 45,
+"meal_recipes": 288
+},
+"green_curry_paste": {
+"breakfast": 0.193,
+"breakfast_recipes": 5,
+"meal_recipes": 90
+},
+"green_olive": {
+"breakfast": 0.397,
+"breakfast_recipes": 64,
+"meal_recipes": 419
+},
+"green_peppercorn": {
+"breakfast": 0.391,
+"breakfast_recipes": 7,
+"meal_recipes": 47
+},
+"green_tomato": {
+"breakfast": 0.548,
+"breakfast_recipes": 16,
+"meal_recipes": 57
+},
+"grenadine": {
+"breakfast": 0.992,
+"breakfast_recipes": 56,
+"meal_recipes": 2
+},
+"grits": {
+"breakfast": 0.896,
+"breakfast_recipes": 48,
+"meal_recipes": 24
+},
+"grouper": {
+"breakfast": 0.295,
+"breakfast_recipes": 3,
+"meal_recipes": 31
+},
+"gruyere_cheese": {
+"breakfast": 0.606,
+"breakfast_recipes": 122,
+"meal_recipes": 343
+},
+"guacamole": {
+"breakfast": 0.284,
+"breakfast_recipes": 21,
+"meal_recipes": 228
+},
+"habanero_pepper": {
+"breakfast": 0.295,
+"breakfast_recipes": 10,
+"meal_recipes": 103
+},
+"haddock": {
+"breakfast": 0.282,
+"breakfast_recipes": 8,
+"meal_recipes": 88
+},
+"halibut": {
+"breakfast": 0.102,
+"breakfast_recipes": 6,
+"meal_recipes": 228
+},
+"ham": {
+"breakfast": 0.598,
+"breakfast_recipes": 899,
+"meal_recipes": 2611
+},
+"harissa": {
+"breakfast": 0.294,
+"breakfast_recipes": 11,
+"meal_recipes": 114
+},
+"havarti_cheese": {
+"breakfast": 0.497,
+"breakfast_recipes": 19,
+"meal_recipes": 83
+},
+"hazelnut": {
+"breakfast": 0.729,
+"breakfast_recipes": 66,
+"meal_recipes": 106
+},
+"hearts_of_palm": {
+"breakfast": 0.495,
+"breakfast_recipes": 10,
+"meal_recipes": 44
+},
+"herb": {
+"breakfast": 0.376,
+"breakfast_recipes": 149,
+"meal_recipes": 1065
+},
+"herbes_de_provence": {
+"breakfast": 0.36,
+"breakfast_recipes": 24,
+"meal_recipes": 184
+},
+"hoisin_sauce": {
+"breakfast": 0.156,
+"breakfast_recipes": 28,
+"meal_recipes": 655
+},
+"hokkien_noodle": {
+"breakfast": 0.122,
+"breakfast_recipes": 1,
+"meal_recipes": 31
+},
+"hollandaise_sauce": {
+"breakfast": 0.85,
+"breakfast_recipes": 21,
+"meal_recipes": 16
+},
+"hominy": {
+"breakfast": 0.36,
+"breakfast_recipes": 19,
+"meal_recipes": 146
+},
+"honey": {
+"breakfast": 0.608,
+"breakfast_recipes": 1672,
+"meal_recipes": 4652
+},
+"honey_mustard": {
+"breakfast": 0.428,
+"breakfast_recipes": 31,
+"meal_recipes": 179
+},
+"honeydew_melon": {
+"breakfast": 0.788,
+"breakfast_recipes": 38,
+"meal_recipes": 44
+},
+"horseradish": {
+"breakfast": 0.433,
+"breakfast_recipes": 135,
+"meal_recipes": 764
+},
+"hot_dog": {
+"breakfast": 0.256,
+"breakfast_recipes": 23,
+"meal_recipes": 288
+},
+"hot_sauce": {
+"breakfast": 0.365,
+"breakfast_recipes": 180,
+"meal_recipes": 1351
+},
+"hummus": {
+"breakfast": 0.437,
+"breakfast_recipes": 16,
+"meal_recipes": 89
+},
+"ice": {
+"breakfast": 0.955,
+"breakfast_recipes": 561,
+"meal_recipes": 114
+},
+"italian_dressing": {
+"breakfast": 0.268,
+"breakfast_recipes": 89,
+"meal_recipes": 1049
+},
+"italian_sausage": {
+"breakfast": 0.254,
+"breakfast_recipes": 47,
+"meal_recipes": 597
+},
+"italian_seasoning": {
+"breakfast": 0.232,
+"breakfast_recipes": 130,
+"meal_recipes": 1853
+},
+"jalapeno": {
+"breakfast": 0.346,
+"breakfast_recipes": 395,
+"meal_recipes": 3227
+},
+"jam": {
+"breakfast": 0.79,
+"breakfast_recipes": 266,
+"meal_recipes": 306
+},
+"jarlsberg_cheese": {
+"breakfast": 0.63,
+"breakfast_recipes": 15,
+"meal_recipes": 38
+},
+"jerk_seasoning": {
+"breakfast": 0.212,
+"breakfast_recipes": 2,
+"meal_recipes": 32
+},
+"jicama": {
+"breakfast": 0.293,
+"breakfast_recipes": 16,
+"meal_recipes": 167
+},
+"juniper_berry": {
+"breakfast": 0.106,
+"breakfast_recipes": 2,
+"meal_recipes": 73
+},
+"kale": {
+"breakfast": 0.21,
+"breakfast_recipes": 22,
+"meal_recipes": 358
+},
+"ketchup": {
+"breakfast": 0.188,
+"breakfast_recipes": 161,
+"meal_recipes": 2997
+},
+"kidney_bean": {
+"breakfast": 0.112,
+"breakfast_recipes": 30,
+"meal_recipes": 1027
+},
+"kielbasa": {
+"breakfast": 0.236,
+"breakfast_recipes": 30,
+"meal_recipes": 419
+},
+"kiwi": {
+"breakfast": 0.801,
+"breakfast_recipes": 43,
+"meal_recipes": 46
+},
+"kohlrabi": {
+"breakfast": 0.13,
+"breakfast_recipes": 1,
+"meal_recipes": 29
+},
+"lamb": {
+"breakfast": 0.096,
+"breakfast_recipes": 32,
+"meal_recipes": 1295
+},
+"lard": {
+"breakfast": 0.475,
+"breakfast_recipes": 31,
+"meal_recipes": 148
+},
+"lavender": {
+"breakfast": 0.793,
+"breakfast_recipes": 32,
+"meal_recipes": 36
+},
+"leek": {
+"breakfast": 0.323,
+"breakfast_recipes": 161,
+"meal_recipes": 1458
+},
+"lemon": {
+"breakfast": 0.462,
+"breakfast_recipes": 3016,
+"meal_recipes": 15169
+},
+"lemon_pepper": {
+"breakfast": 0.222,
+"breakfast_recipes": 30,
+"meal_recipes": 454
+},
+"lemongrass": {
+"breakfast": 0.159,
+"breakfast_recipes": 18,
+"meal_recipes": 411
+},
+"lentil": {
+"breakfast": 0.14,
+"breakfast_recipes": 50,
+"meal_recipes": 1327
+},
+"lettuce": {
+"breakfast": 0.352,
+"breakfast_recipes": 515,
+"meal_recipes": 4084
+},
+"light_soy_sauce": {
+"breakfast": 0.193,
+"breakfast_recipes": 31,
+"meal_recipes": 559
+},
+"lima_bean": {
+"breakfast": 0.095,
+"breakfast_recipes": 3,
+"meal_recipes": 124
+},
+"lime": {
+"breakfast": 0.392,
+"breakfast_recipes": 834,
+"meal_recipes": 5574
+},
+"liqueur": {
+"breakfast": 0.938,
+"breakfast_recipes": 158,
+"meal_recipes": 45
+},
+"liquid_smoke": {
+"breakfast": 0.236,
+"breakfast_recipes": 35,
+"meal_recipes": 489
+},
+"liver": {
+"breakfast": 0.329,
+"breakfast_recipes": 19,
+"meal_recipes": 167
+},
+"lobster": {
+"breakfast": 0.204,
+"breakfast_recipes": 8,
+"meal_recipes": 135
+},
+"macadamia_nut": {
+"breakfast": 0.689,
+"breakfast_recipes": 60,
+"meal_recipes": 117
+},
+"mace": {
+"breakfast": 0.516,
+"breakfast_recipes": 37,
+"meal_recipes": 150
+},
+"madeira_wine": {
+"breakfast": 0.322,
+"breakfast_recipes": 10,
+"meal_recipes": 91
+},
+"maggi_seasoning": {
+"breakfast": 0.318,
+"breakfast_recipes": 4,
+"meal_recipes": 37
+},
+"malt_vinegar": {
+"breakfast": 0.183,
+"breakfast_recipes": 4,
+"meal_recipes": 77
+},
+"manchego_cheese": {
+"breakfast": 0.5,
+"breakfast_recipes": 13,
+"meal_recipes": 56
+},
+"mango": {
+"breakfast": 0.622,
+"breakfast_recipes": 215,
+"meal_recipes": 565
+},
+"maple_syrup": {
+"breakfast": 0.806,
+"breakfast_recipes": 626,
+"meal_recipes": 650
+},
+"maraschino_cherry": {
+"breakfast": 0.829,
+"breakfast_recipes": 102,
+"meal_recipes": 91
+},
+"margarine": {
+"breakfast": 0.597,
+"breakfast_recipes": 719,
+"meal_recipes": 2093
+},
+"marinara_sauce": {
+"breakfast": 0.275,
+"breakfast_recipes": 34,
+"meal_recipes": 387
+},
+"marjoram": {
+"breakfast": 0.259,
+"breakfast_recipes": 77,
+"meal_recipes": 953
+},
+"marsala_wine": {
+"breakfast": 0.078,
+"breakfast_recipes": 3,
+"meal_recipes": 154
+},
+"marshmallow": {
+"breakfast": 0.496,
+"breakfast_recipes": 105,
+"meal_recipes": 460
+},
+"masa_harina": {
+"breakfast": 0.27,
+"breakfast_recipes": 6,
+"meal_recipes": 70
+},
+"mascarpone_cheese": {
+"breakfast": 0.721,
+"breakfast_recipes": 48,
+"meal_recipes": 80
+},
+"matzo": {
+"breakfast": 0.617,
+"breakfast_recipes": 34,
+"meal_recipes": 91
+},
+"mayonnaise": {
+"breakfast": 0.452,
+"breakfast_recipes": 1264,
+"meal_recipes": 6610
+},
+"meat": {
+"breakfast": 0.248,
+"breakfast_recipes": 91,
+"meal_recipes": 1194
+},
+"meat_tenderizer": {
+"breakfast": 0.259,
+"breakfast_recipes": 3,
+"meal_recipes": 37
+},
+"melon": {
+"breakfast": 0.784,
+"breakfast_recipes": 16,
+"meal_recipes": 19
+},
+"mesquite": {
+"breakfast": 0.223,
+"breakfast_recipes": 2,
+"meal_recipes": 30
+},
+"milk": {
+"breakfast": 0.741,
+"breakfast_recipes": 7803,
+"meal_recipes": 11791
+},
+"millet": {
+"breakfast": 0.74,
+"breakfast_recipes": 27,
+"meal_recipes": 41
+},
+"mincemeat": {
+"breakfast": 0.454,
+"breakfast_recipes": 5,
+"meal_recipes": 26
+},
+"mint": {
+"breakfast": 0.486,
+"breakfast_recipes": 413,
+"meal_recipes": 1885
+},
+"mirin": {
+"breakfast": 0.133,
+"breakfast_recipes": 9,
+"meal_recipes": 253
+},
+"miso": {
+"breakfast": 0.172,
+"breakfast_recipes": 8,
+"meal_recipes": 166
+},
+"mixed_herbs": {
+"breakfast": 0.429,
+"breakfast_recipes": 19,
+"meal_recipes": 109
+},
+"mixed_sprouts": {
+"breakfast": 0.405,
+"breakfast_recipes": 6,
+"meal_recipes": 38
+},
+"mixed_vegetable": {
+"breakfast": 0.143,
+"breakfast_recipes": 26,
+"meal_recipes": 674
+},
+"molasses": {
+"breakfast": 0.655,
+"breakfast_recipes": 248,
+"meal_recipes": 564
+},
+"monterey_jack_cheese": {
+"breakfast": 0.506,
+"breakfast_recipes": 378,
+"meal_recipes": 1590
+},
+"montreal_steak_seasoning": {
+"breakfast": 0.098,
+"breakfast_recipes": 6,
+"meal_recipes": 238
+},
+"mortadella": {
+"breakfast": 0.295,
+"breakfast_recipes": 3,
+"meal_recipes": 31
+},
+"mozzarella_cheese": {
+"breakfast": 0.361,
+"breakfast_recipes": 501,
+"meal_recipes": 3823
+},
+"msg": {
+"breakfast": 0.187,
+"breakfast_recipes": 5,
+"meal_recipes": 94
+},
+"muenster_cheese": {
+"breakfast": 0.55,
+"breakfast_recipes": 28,
+"meal_recipes": 99
+},
+"muffin": {
+"breakfast": 0.689,
+"breakfast_recipes": 76,
+"meal_recipes": 148
+},
+"mung_bean": {
+"breakfast": 0.13,
+"breakfast_recipes": 1,
+"meal_recipes": 29
+},
+"mushroom": {
+"breakfast": 0.311,
+"breakfast_recipes": 1118,
+"meal_recipes": 10670
+},
+"mussel": {
+"breakfast": 0.239,
+"breakfast_recipes": 14,
+"meal_recipes": 192
+},
+"mustard": {
+"breakfast": 0.372,
+"breakfast_recipes": 1428,
+"meal_recipes": 10418
+},
+"mustard_green": {
+"breakfast": 0.202,
+"breakfast_recipes": 2,
+"meal_recipes": 34
+},
+"mustard_seed": {
+"breakfast": 0.251,
+"breakfast_recipes": 30,
+"meal_recipes": 387
+},
+"mutton": {
+"breakfast": 0.122,
+"breakfast_recipes": 1,
+"meal_recipes": 31
+},
+"napa_cabbage": {
+"breakfast": 0.218,
+"breakfast_recipes": 13,
+"meal_recipes": 201
+},
+"navy_bean": {
+"breakfast": 0.096,
+"breakfast_recipes": 4,
+"meal_recipes": 162
+},
+"nectar": {
+"breakfast": 0.779,
+"breakfast_recipes": 107,
+"meal_recipes": 131
+},
+"nectarine": {
+"breakfast": 0.678,
+"breakfast_recipes": 21,
+"meal_recipes": 43
+},
+"neufchatel_cheese": {
+"breakfast": 0.622,
+"breakfast_recipes": 24,
+"meal_recipes": 63
+},
+"new_mexico_chile": {
+"breakfast": 0.209,
+"breakfast_recipes": 3,
+"meal_recipes": 49
+},
+"noodle": {
+"breakfast": 0.141,
+"breakfast_recipes": 111,
+"meal_recipes": 2910
+},
+"nori": {
+"breakfast": 0.31,
+"breakfast_recipes": 8,
+"meal_recipes": 77
+},
+"nut": {
+"breakfast": 0.769,
+"breakfast_recipes": 431,
+"meal_recipes": 559
+},
+"nutmeg": {
+"breakfast": 0.713,
+"breakfast_recipes": 1723,
+"meal_recipes": 2986
+},
+"nutritional_yeast": {
+"breakfast": 0.513,
+"breakfast_recipes": 31,
+"meal_recipes": 127
+},
+"oat": {
+"breakfast": 0.918,
+"breakfast_recipes": 1486,
+"meal_recipes": 572
+},
+"oil": {
+"breakfast": 0.41,
+"breakfast_recipes": 2371,
+"meal_recipes": 14727
+},
+"okra": {
+"breakfast": 0.1,
+"breakfast_recipes": 8,
+"meal_recipes": 311
+},
+"olive": {
+"breakfast": 0.398,
+"breakfast_recipes": 339,
+"meal_recipes": 2209
+},
+"olive_oil": {
+"breakfast": 0.291,
+"breakfast_recipes": 2381,
+"meal_recipes": 25042
+},
+"onion": {
+"breakfast": 0.298,
+"breakfast_recipes": 5572,
+"meal_recipes": 56696
+},
+"orange": {
+"breakfast": 0.645,
+"breakfast_recipes": 1805,
+"meal_recipes": 4279
+},
+"orange_liqueur": {
+"breakfast": 0.896,
+"breakfast_recipes": 28,
+"meal_recipes": 14
+},
+"oregano": {
+"breakfast": 0.244,
+"breakfast_recipes": 629,
+"meal_recipes": 8433
+},
+"oyster": {
+"breakfast": 0.436,
+"breakfast_recipes": 21,
+"meal_recipes": 117
+},
+"oyster_mushroom": {
+"breakfast": 0.318,
+"breakfast_recipes": 4,
+"meal_recipes": 37
+},
+"oyster_sauce": {
+"breakfast": 0.217,
+"breakfast_recipes": 31,
+"meal_recipes": 483
+},
+"palm_sugar": {
+"breakfast": 0.195,
+"breakfast_recipes": 6,
+"meal_recipes": 107
+},
+"pancake": {
+"breakfast": 0.898,
+"breakfast_recipes": 94,
+"meal_recipes": 46
+},
+"pancetta": {
+"breakfast": 0.289,
+"breakfast_recipes": 27,
+"meal_recipes": 286
+},
+"papaya": {
+"breakfast": 0.665,
+"breakfast_recipes": 58,
+"meal_recipes": 126
+},
+"paprika": {
+"breakfast": 0.287,
+"breakfast_recipes": 598,
+"meal_recipes": 6408
+},
+"parmesan_cheese": {
+"breakfast": 0.35,
+"breakfast_recipes": 1357,
+"meal_recipes": 10877
+},
+"parsley": {
+"breakfast": 0.311,
+"breakfast_recipes": 1603,
+"meal_recipes": 15361
+},
+"parsnip": {
+"breakfast": 0.137,
+"breakfast_recipes": 18,
+"meal_recipes": 488
+},
+"pasta": {
+"breakfast": 0.17,
+"breakfast_recipes": 253,
+"meal_recipes": 5320
+},
+"pasta_sauce": {
+"breakfast": 0.204,
+"breakfast_recipes": 23,
+"meal_recipes": 388
+},
+"pastrami": {
+"breakfast": 0.668,
+"breakfast_recipes": 14,
+"meal_recipes": 30
+},
+"pastry": {
+"breakfast": 0.722,
+"breakfast_recipes": 218,
+"meal_recipes": 363
+},
+"pea": {
+"breakfast": 0.215,
+"breakfast_recipes": 225,
+"meal_recipes": 3544
+},
+"peach": {
+"breakfast": 0.814,
+"breakfast_recipes": 374,
+"meal_recipes": 369
+},
+"peanut": {
+"breakfast": 0.274,
+"breakfast_recipes": 100,
+"meal_recipes": 1142
+},
+"peanut_butter": {
+"breakfast": 0.625,
+"breakfast_recipes": 279,
+"meal_recipes": 721
+},
+"peanut_oil": {
+"breakfast": 0.203,
+"breakfast_recipes": 75,
+"meal_recipes": 1270
+},
+"peanut_sauce": {
+"breakfast": 0.202,
+"breakfast_recipes": 2,
+"meal_recipes": 34
+},
+"pear": {
+"breakfast": 0.735,
+"breakfast_recipes": 236,
+"meal_recipes": 368
+},
+"pecan": {
+"breakfast": 0.768,
+"breakfast_recipes": 1087,
+"meal_recipes": 1414
+},
+"pecorino_cheese": {
+"breakfast": 0.29,
+"breakfast_recipes": 7,
+"meal_recipes": 74
+},
+"pectin": {
+"breakfast": 0.915,
+"breakfast_recipes": 35,
+"meal_recipes": 14
+},
+"pepper_jelly": {
+"breakfast": 0.51,
+"breakfast_recipes": 7,
+"meal_recipes": 29
+},
+"peppermint": {
+"breakfast": 0.847,
+"breakfast_recipes": 18,
+"meal_recipes": 14
+},
+"pepperoncini": {
+"breakfast": 0.251,
+"breakfast_recipes": 10,
+"meal_recipes": 129
+},
+"pepperoni": {
+"breakfast": 0.328,
+"breakfast_recipes": 70,
+"meal_recipes": 618
+},
+"pesto": {
+"breakfast": 0.34,
+"breakfast_recipes": 79,
+"meal_recipes": 662
+},
+"pheasant": {
+"breakfast": 0.097,
+"breakfast_recipes": 1,
+"meal_recipes": 40
+},
+"phyllo_dough": {
+"breakfast": 0.631,
+"breakfast_recipes": 42,
+"meal_recipes": 106
+},
+"pickle_juice": {
+"breakfast": 0.492,
+"breakfast_recipes": 24,
+"meal_recipes": 107
+},
+"pickle_relish": {
+"breakfast": 0.391,
+"breakfast_recipes": 44,
+"meal_recipes": 296
+},
+"pickled_ginger": {
+"breakfast": 0.354,
+"breakfast_recipes": 8,
+"meal_recipes": 63
+},
+"pickling_spice": {
+"breakfast": 0.337,
+"breakfast_recipes": 6,
+"meal_recipes": 51
+},
+"pie_crust": {
+"breakfast": 0.779,
+"breakfast_recipes": 199,
+"meal_recipes": 243
+},
+"pimento": {
+"breakfast": 0.365,
+"breakfast_recipes": 27,
+"meal_recipes": 203
+},
+"pine_nut": {
+"breakfast": 0.327,
+"breakfast_recipes": 130,
+"meal_recipes": 1155
+},
+"pineapple": {
+"breakfast": 0.615,
+"breakfast_recipes": 813,
+"meal_recipes": 2199
+},
+"pinto_bean": {
+"breakfast": 0.093,
+"breakfast_recipes": 15,
+"meal_recipes": 630
+},
+"pistachio": {
+"breakfast": 0.575,
+"breakfast_recipes": 47,
+"meal_recipes": 150
+},
+"pita_bread": {
+"breakfast": 0.441,
+"breakfast_recipes": 58,
+"meal_recipes": 317
+},
+"pizza_crust": {
+"breakfast": 0.391,
+"breakfast_recipes": 53,
+"meal_recipes": 356
+},
+"pizza_sauce": {
+"breakfast": 0.261,
+"breakfast_recipes": 37,
+"meal_recipes": 453
+},
+"plantain": {
+"breakfast": 0.337,
+"breakfast_recipes": 14,
+"meal_recipes": 119
+},
+"plum": {
+"breakfast": 0.741,
+"breakfast_recipes": 47,
+"meal_recipes": 71
+},
+"plum_sauce": {
+"breakfast": 0.158,
+"breakfast_recipes": 3,
+"meal_recipes": 69
+},
+"poblano_pepper": {
+"breakfast": 0.2,
+"breakfast_recipes": 10,
+"meal_recipes": 173
+},
+"polenta": {
+"breakfast": 0.431,
+"breakfast_recipes": 29,
+"meal_recipes": 165
+},
+"pomegranate": {
+"breakfast": 0.667,
+"breakfast_recipes": 59,
+"meal_recipes": 127
+},
+"pomegranate_molasses": {
+"breakfast": 0.236,
+"breakfast_recipes": 3,
+"meal_recipes": 42
+},
+"poppy_seed": {
+"breakfast": 0.681,
+"breakfast_recipes": 177,
+"meal_recipes": 358
+},
+"pork": {
+"breakfast": 0.156,
+"breakfast_recipes": 255,
+"meal_recipes": 5936
+},
+"port_wine": {
+"breakfast": 0.296,
+"breakfast_recipes": 11,
+"meal_recipes": 113
+},
+"potato": {
+"breakfast": 0.347,
+"breakfast_recipes": 1576,
+"meal_recipes": 12796
+},
+"poultry_seasoning": {
+"breakfast": 0.169,
+"breakfast_recipes": 29,
+"meal_recipes": 614
+},
+"preserved_lemon": {
+"breakfast": 0.116,
+"breakfast_recipes": 2,
+"meal_recipes": 66
+},
+"pretzel": {
+"breakfast": 0.239,
+"breakfast_recipes": 19,
+"meal_recipes": 261
+},
+"prosciutto": {
+"breakfast": 0.481,
+"breakfast_recipes": 101,
+"meal_recipes": 470
+},
+"provolone_cheese": {
+"breakfast": 0.39,
+"breakfast_recipes": 89,
+"meal_recipes": 600
+},
+"prune": {
+"breakfast": 0.558,
+"breakfast_recipes": 43,
+"meal_recipes": 147
+},
+"pudding": {
+"breakfast": 0.868,
+"breakfast_recipes": 234,
+"meal_recipes": 153
+},
+"puff_pastry": {
+"breakfast": 0.643,
+"breakfast_recipes": 61,
+"meal_recipes": 146
+},
+"pumpkin": {
+"breakfast": 0.746,
+"breakfast_recipes": 424,
+"meal_recipes": 624
+},
+"pumpkin_pie_spice": {
+"breakfast": 0.896,
+"breakfast_recipes": 149,
+"meal_recipes": 75
+},
+"pumpkin_seed": {
+"breakfast": 0.641,
+"breakfast_recipes": 58,
+"meal_recipes": 140
+},
+"queso_fresco": {
+"breakfast": 0.312,
+"breakfast_recipes": 12,
+"meal_recipes": 114
+},
+"quinoa": {
+"breakfast": 0.437,
+"breakfast_recipes": 65,
+"meal_recipes": 362
+},
+"rabbit": {
+"breakfast": 0.142,
+"breakfast_recipes": 2,
+"meal_recipes": 52
+},
+"radicchio": {
+"breakfast": 0.475,
+"breakfast_recipes": 18,
+"meal_recipes": 86
+},
+"radish": {
+"breakfast": 0.371,
+"breakfast_recipes": 73,
+"meal_recipes": 534
+},
+"raisin": {
+"breakfast": 0.756,
+"breakfast_recipes": 1223,
+"meal_recipes": 1706
+},
+"ramen_noodle": {
+"breakfast": 0.251,
+"breakfast_recipes": 15,
+"meal_recipes": 193
+},
+"ranch_dressing": {
+"breakfast": 0.319,
+"breakfast_recipes": 104,
+"meal_recipes": 956
+},
+"ras_el_hanout": {
+"breakfast": 0.236,
+"breakfast_recipes": 4,
+"meal_recipes": 56
+},
+"raspberry": {
+"breakfast": 0.884,
+"breakfast_recipes": 350,
+"meal_recipes": 199
+},
+"ravioli": {
+"breakfast": 0.232,
+"breakfast_recipes": 12,
+"meal_recipes": 171
+},
+"red_bean": {
+"breakfast": 0.136,
+"breakfast_recipes": 4,
+"meal_recipes": 110
+},
+"red_currant": {
+"breakfast": 0.519,
+"breakfast_recipes": 15,
+"meal_recipes": 60
+},
+"red_curry_paste": {
+"breakfast": 0.096,
+"breakfast_recipes": 4,
+"meal_recipes": 162
+},
+"red_onion": {
+"breakfast": 0.349,
+"breakfast_recipes": 649,
+"meal_recipes": 5229
+},
+"red_pepper": {
+"breakfast": 0.289,
+"breakfast_recipes": 815,
+"meal_recipes": 8666
+},
+"red_snapper": {
+"breakfast": 0.08,
+"breakfast_recipes": 3,
+"meal_recipes": 149
+},
+"red_wine": {
+"breakfast": 0.143,
+"breakfast_recipes": 46,
+"meal_recipes": 1187
+},
+"red_wine_vinegar": {
+"breakfast": 0.281,
+"breakfast_recipes": 220,
+"meal_recipes": 2426
+},
+"refried_beans": {
+"breakfast": 0.281,
+"breakfast_recipes": 35,
+"meal_recipes": 387
+},
+"rhubarb": {
+"breakfast": 0.883,
+"breakfast_recipes": 72,
+"meal_recipes": 41
+},
+"rice": {
+"breakfast": 0.207,
+"breakfast_recipes": 456,
+"meal_recipes": 7536
+},
+"rice_milk": {
+"breakfast": 0.887,
+"breakfast_recipes": 31,
+"meal_recipes": 17
+},
+"rice_noodle": {
+"breakfast": 0.181,
+"breakfast_recipes": 9,
+"meal_recipes": 176
+},
+"rice_vinegar": {
+"breakfast": 0.205,
+"breakfast_recipes": 69,
+"meal_recipes": 1158
+},
+"rice_wine": {
+"breakfast": 0.089,
+"breakfast_recipes": 6,
+"meal_recipes": 266
+},
+"ricotta_cheese": {
+"breakfast": 0.498,
+"breakfast_recipes": 217,
+"meal_recipes": 943
+},
+"romano_cheese": {
+"breakfast": 0.298,
+"breakfast_recipes": 46,
+"meal_recipes": 468
+},
+"roquefort_cheese": {
+"breakfast": 0.44,
+"breakfast_recipes": 10,
+"meal_recipes": 55
+},
+"rosemary": {
+"breakfast": 0.26,
+"breakfast_recipes": 282,
+"meal_recipes": 3466
+},
+"rum": {
+"breakfast": 0.828,
+"breakfast_recipes": 241,
+"meal_recipes": 216
+},
+"rutabaga": {
+"breakfast": 0.058,
+"breakfast_recipes": 2,
+"meal_recipes": 139
+},
+"rye": {
+"breakfast": 0.805,
+"breakfast_recipes": 21,
+"meal_recipes": 22
+},
+"rye_bread": {
+"breakfast": 0.432,
+"breakfast_recipes": 28,
+"meal_recipes": 159
+},
+"safflower_oil": {
+"breakfast": 0.519,
+"breakfast_recipes": 17,
+"meal_recipes": 68
+},
+"saffron": {
+"breakfast": 0.232,
+"breakfast_recipes": 43,
+"meal_recipes": 613
+},
+"sage": {
+"breakfast": 0.309,
+"breakfast_recipes": 208,
+"meal_recipes": 2012
+},
+"sake": {
+"breakfast": 0.246,
+"breakfast_recipes": 13,
+"meal_recipes": 172
+},
+"salad_dressing": {
+"breakfast": 0.313,
+"breakfast_recipes": 28,
+"meal_recipes": 265
+},
+"salad_greens": {
+"breakfast": 0.361,
+"breakfast_recipes": 59,
+"meal_recipes": 451
+},
+"salami": {
+"breakfast": 0.476,
+"breakfast_recipes": 59,
+"meal_recipes": 280
+},
+"salmon": {
+"breakfast": 0.307,
+"breakfast_recipes": 168,
+"meal_recipes": 1635
+},
+"salsa": {
+"breakfast": 0.422,
+"breakfast_recipes": 416,
+"meal_recipes": 2458
+},
+"salsa_verde": {
+"breakfast": 0.276,
+"breakfast_recipes": 9,
+"meal_recipes": 102
+},
+"salt": {
+"breakfast": 0.476,
+"breakfast_recipes": 14592,
+"meal_recipes": 69264
+},
+"salt_pork": {
+"breakfast": 0.236,
+"breakfast_recipes": 6,
+"meal_recipes": 84
+},
+"sambal_oelek": {
+"breakfast": 0.15,
+"breakfast_recipes": 5,
+"meal_recipes": 122
+},
+"sauerkraut": {
+"breakfast": 0.255,
+"breakfast_recipes": 43,
+"meal_recipes": 542
+},
+"sausage": {
+"breakfast": 0.593,
+"breakfast_recipes": 936,
+"meal_recipes": 2776
+},
+"savory": {
+"breakfast": 0.275,
+"breakfast_recipes": 16,
+"meal_recipes": 182
+},
+"sazon": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 50
+},
+"scallion": {
+"breakfast": 0.385,
+"breakfast_recipes": 421,
+"meal_recipes": 2898
+},
+"scallop": {
+"breakfast": 0.224,
+"breakfast_recipes": 40,
+"meal_recipes": 599
+},
+"scotch_bonnet_pepper": {
+"breakfast": 0.364,
+"breakfast_recipes": 11,
+"meal_recipes": 83
+},
+"sea_bass": {
+"breakfast": 0.102,
+"breakfast_recipes": 2,
+"meal_recipes": 76
+},
+"seafood": {
+"breakfast": 0.452,
+"breakfast_recipes": 13,
+"meal_recipes": 68
+},
+"seafood_seasoning": {
+"breakfast": 0.418,
+"breakfast_recipes": 6,
+"meal_recipes": 36
+},
+"seaweed": {
+"breakfast": 0.231,
+"breakfast_recipes": 3,
+"meal_recipes": 43
+},
+"semolina": {
+"breakfast": 0.796,
+"breakfast_recipes": 28,
+"meal_recipes": 31
+},
+"serrano_pepper": {
+"breakfast": 0.318,
+"breakfast_recipes": 17,
+"meal_recipes": 157
+},
+"sesame_oil": {
+"breakfast": 0.218,
+"breakfast_recipes": 148,
+"meal_recipes": 2295
+},
+"sesame_seed": {
+"breakfast": 0.41,
+"breakfast_recipes": 265,
+"meal_recipes": 1647
+},
+"shallot": {
+"breakfast": 0.303,
+"breakfast_recipes": 322,
+"meal_recipes": 3203
+},
+"shaoxing_wine": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 30
+},
+"sherbet": {
+"breakfast": 0.945,
+"breakfast_recipes": 28,
+"meal_recipes": 7
+},
+"sherry": {
+"breakfast": 0.194,
+"breakfast_recipes": 59,
+"meal_recipes": 1060
+},
+"shiitake_mushroom": {
+"breakfast": 0.22,
+"breakfast_recipes": 20,
+"meal_recipes": 306
+},
+"shortening": {
+"breakfast": 0.781,
+"breakfast_recipes": 419,
+"meal_recipes": 506
+},
+"shrimp": {
+"breakfast": 0.297,
+"breakfast_recipes": 339,
+"meal_recipes": 3466
+},
+"shrimp_paste": {
+"breakfast": 0.259,
+"breakfast_recipes": 3,
+"meal_recipes": 37
+},
+"smoked_paprika": {
+"breakfast": 0.228,
+"breakfast_recipes": 22,
+"meal_recipes": 322
+},
+"smoked_salmon": {
+"breakfast": 0.814,
+"breakfast_recipes": 150,
+"meal_recipes": 148
+},
+"snow_pea": {
+"breakfast": 0.192,
+"breakfast_recipes": 24,
+"meal_recipes": 436
+},
+"sofrito": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 42
+},
+"sole": {
+"breakfast": 0.114,
+"breakfast_recipes": 3,
+"meal_recipes": 101
+},
+"sour_cream": {
+"breakfast": 0.495,
+"breakfast_recipes": 1448,
+"meal_recipes": 6363
+},
+"soy_sauce": {
+"breakfast": 0.186,
+"breakfast_recipes": 348,
+"meal_recipes": 6588
+},
+"soy_yogurt": {
+"breakfast": 0.84,
+"breakfast_recipes": 17,
+"meal_recipes": 14
+},
+"soybean": {
+"breakfast": 0.399,
+"breakfast_recipes": 6,
+"meal_recipes": 39
+},
+"sparkling_water": {
+"breakfast": 0.977,
+"breakfast_recipes": 30,
+"meal_recipes": 3
+},
+"spice_mix": {
+"breakfast": 0.692,
+"breakfast_recipes": 24,
+"meal_recipes": 46
+},
+"spinach": {
+"breakfast": 0.432,
+"breakfast_recipes": 865,
+"meal_recipes": 4913
+},
+"spring_roll_wrapper": {
+"breakfast": 0.444,
+"breakfast_recipes": 5,
+"meal_recipes": 27
+},
+"squash": {
+"breakfast": 0.197,
+"breakfast_recipes": 66,
+"meal_recipes": 1158
+},
+"squid": {
+"breakfast": 0.35,
+"breakfast_recipes": 7,
+"meal_recipes": 56
+},
+"sriracha": {
+"breakfast": 0.167,
+"breakfast_recipes": 4,
+"meal_recipes": 86
+},
+"star_anise": {
+"breakfast": 0.357,
+"breakfast_recipes": 18,
+"meal_recipes": 140
+},
+"starch": {
+"breakfast": 0.718,
+"breakfast_recipes": 46,
+"meal_recipes": 78
+},
+"steak_sauce": {
+"breakfast": 0.227,
+"breakfast_recipes": 15,
+"meal_recipes": 220
+},
+"stevia": {
+"breakfast": 0.919,
+"breakfast_recipes": 37,
+"meal_recipes": 14
+},
+"stilton_cheese": {
+"breakfast": 0.401,
+"breakfast_recipes": 9,
+"meal_recipes": 58
+},
+"stir_fry_sauce": {
+"breakfast": 0.073,
+"breakfast_recipes": 2,
+"meal_recipes": 110
+},
+"stout": {
+"breakfast": 0.279,
+"breakfast_recipes": 7,
+"meal_recipes": 78
+},
+"straw_mushroom": {
+"breakfast": 0.116,
+"breakfast_recipes": 1,
+"meal_recipes": 33
+},
+"strawberry": {
+"breakfast": 0.878,
+"breakfast_recipes": 986,
+"meal_recipes": 591
+},
+"sugar": {
+"breakfast": 0.742,
+"breakfast_recipes": 9546,
+"meal_recipes": 14303
+},
+"sugar_snap_pea": {
+"breakfast": 0.136,
+"breakfast_recipes": 8,
+"meal_recipes": 220
+},
+"sumac": {
+"breakfast": 0.309,
+"breakfast_recipes": 6,
+"meal_recipes": 58
+},
+"sun_dried_tomato": {
+"breakfast": 0.353,
+"breakfast_recipes": 89,
+"meal_recipes": 705
+},
+"sunflower_oil": {
+"breakfast": 0.455,
+"breakfast_recipes": 43,
+"meal_recipes": 222
+},
+"sunflower_seed": {
+"breakfast": 0.696,
+"breakfast_recipes": 211,
+"meal_recipes": 397
+},
+"sweet_and_sour_sauce": {
+"breakfast": 0.456,
+"breakfast_recipes": 13,
+"meal_recipes": 67
+},
+"sweet_chili_sauce": {
+"breakfast": 0.265,
+"breakfast_recipes": 24,
+"meal_recipes": 287
+},
+"sweet_potato": {
+"breakfast": 0.254,
+"breakfast_recipes": 129,
+"meal_recipes": 1639
+},
+"sweet_preserved_mustard_green": {
+"breakfast": 0.43,
+"breakfast_recipes": 25,
+"meal_recipes": 143
+},
+"swiss_chard": {
+"breakfast": 0.322,
+"breakfast_recipes": 22,
+"meal_recipes": 200
+},
+"swiss_cheese": {
+"breakfast": 0.599,
+"breakfast_recipes": 448,
+"meal_recipes": 1297
+},
+"swordfish": {
+"breakfast": 0.158,
+"breakfast_recipes": 3,
+"meal_recipes": 69
+},
+"syrup": {
+"breakfast": 0.81,
+"breakfast_recipes": 674,
+"meal_recipes": 683
+},
+"taco_sauce": {
+"breakfast": 0.23,
+"breakfast_recipes": 12,
+"meal_recipes": 173
+},
+"taco_seasoning": {
+"breakfast": 0.153,
+"breakfast_recipes": 51,
+"meal_recipes": 1215
+},
+"taco_shell": {
+"breakfast": 0.164,
+"breakfast_recipes": 5,
+"meal_recipes": 110
+},
+"tahini": {
+"breakfast": 0.478,
+"breakfast_recipes": 58,
+"meal_recipes": 273
+},
+"tamari": {
+"breakfast": 0.242,
+"breakfast_recipes": 24,
+"meal_recipes": 324
+},
+"tamarind": {
+"breakfast": 0.204,
+"breakfast_recipes": 11,
+"meal_recipes": 185
+},
+"tangerine": {
+"breakfast": 0.742,
+"breakfast_recipes": 26,
+"meal_recipes": 39
+},
+"tapioca": {
+"breakfast": 0.452,
+"breakfast_recipes": 22,
+"meal_recipes": 115
+},
+"tarragon": {
+"breakfast": 0.308,
+"breakfast_recipes": 122,
+"meal_recipes": 1184
+},
+"tartar_sauce": {
+"breakfast": 0.388,
+"breakfast_recipes": 5,
+"meal_recipes": 34
+},
+"tea": {
+"breakfast": 0.897,
+"breakfast_recipes": 121,
+"meal_recipes": 60
+},
+"tempeh": {
+"breakfast": 0.408,
+"breakfast_recipes": 11,
+"meal_recipes": 69
+},
+"tequila": {
+"breakfast": 0.531,
+"breakfast_recipes": 42,
+"meal_recipes": 160
+},
+"teriyaki_sauce": {
+"breakfast": 0.157,
+"breakfast_recipes": 17,
+"meal_recipes": 395
+},
+"textured_soy_protein": {
+"breakfast": 0.378,
+"breakfast_recipes": 10,
+"meal_recipes": 71
+},
+"thai_basil": {
+"breakfast": 0.13,
+"breakfast_recipes": 3,
+"meal_recipes": 87
+},
+"thousand_island_dressing": {
+"breakfast": 0.324,
+"breakfast_recipes": 15,
+"meal_recipes": 135
+},
+"thyme": {
+"breakfast": 0.257,
+"breakfast_recipes": 641,
+"meal_recipes": 7990
+},
+"tilapia": {
+"breakfast": 0.139,
+"breakfast_recipes": 14,
+"meal_recipes": 374
+},
+"toffee": {
+"breakfast": 0.812,
+"breakfast_recipes": 26,
+"meal_recipes": 26
+},
+"tofu": {
+"breakfast": 0.364,
+"breakfast_recipes": 129,
+"meal_recipes": 973
+},
+"tomatillo": {
+"breakfast": 0.275,
+"breakfast_recipes": 16,
+"meal_recipes": 182
+},
+"tomato": {
+"breakfast": 0.275,
+"breakfast_recipes": 2424,
+"meal_recipes": 27532
+},
+"tortellini": {
+"breakfast": 0.24,
+"breakfast_recipes": 26,
+"meal_recipes": 356
+},
+"tortilla": {
+"breakfast": 0.383,
+"breakfast_recipes": 234,
+"meal_recipes": 1627
+},
+"triple_sec": {
+"breakfast": 0.899,
+"breakfast_recipes": 39,
+"meal_recipes": 19
+},
+"trout": {
+"breakfast": 0.185,
+"breakfast_recipes": 5,
+"meal_recipes": 95
+},
+"truffle_oil": {
+"breakfast": 0.13,
+"breakfast_recipes": 1,
+"meal_recipes": 29
+},
+"tuna": {
+"breakfast": 0.314,
+"breakfast_recipes": 101,
+"meal_recipes": 952
+},
+"turkey": {
+"breakfast": 0.246,
+"breakfast_recipes": 199,
+"meal_recipes": 2638
+},
+"turkey_sausage": {
+"breakfast": 0.635,
+"breakfast_recipes": 21,
+"meal_recipes": 52
+},
+"turmeric": {
+"breakfast": 0.209,
+"breakfast_recipes": 140,
+"meal_recipes": 2291
+},
+"turnip": {
+"breakfast": 0.148,
+"breakfast_recipes": 14,
+"meal_recipes": 347
+},
+"tzatziki": {
+"breakfast": 0.295,
+"breakfast_recipes": 3,
+"meal_recipes": 31
+},
+"udon_noodle": {
+"breakfast": 0.0,
+"breakfast_recipes": 0,
+"meal_recipes": 61
+},
+"vanilla": {
+"breakfast": 0.931,
+"breakfast_recipes": 4327,
+"meal_recipes": 1380
+},
+"veal": {
+"breakfast": 0.154,
+"breakfast_recipes": 16,
+"meal_recipes": 379
+},
+"vegemite": {
+"breakfast": 0.704,
+"breakfast_recipes": 11,
+"meal_recipes": 20
+},
+"vegetable_juice": {
+"breakfast": 0.315,
+"breakfast_recipes": 21,
+"meal_recipes": 197
+},
+"vegetable_oil": {
+"breakfast": 0.486,
+"breakfast_recipes": 1705,
+"meal_recipes": 7795
+},
+"vegetable_stock": {
+"breakfast": 0.159,
+"breakfast_recipes": 53,
+"meal_recipes": 1214
+},
+"velveeta_cheese": {
+"breakfast": 0.347,
+"breakfast_recipes": 73,
+"meal_recipes": 592
+},
+"venison": {
+"breakfast": 0.069,
+"breakfast_recipes": 3,
+"meal_recipes": 175
+},
+"vermicelli": {
+"breakfast": 0.24,
+"breakfast_recipes": 15,
+"meal_recipes": 205
+},
+"vermouth": {
+"breakfast": 0.336,
+"breakfast_recipes": 22,
+"meal_recipes": 188
+},
+"vinaigrette": {
+"breakfast": 0.328,
+"breakfast_recipes": 38,
+"meal_recipes": 336
+},
+"vinegar": {
+"breakfast": 0.285,
+"breakfast_recipes": 501,
+"meal_recipes": 5429
+},
+"vodka": {
+"breakfast": 0.844,
+"breakfast_recipes": 158,
+"meal_recipes": 126
+},
+"wafer": {
+"breakfast": 0.894,
+"breakfast_recipes": 37,
+"meal_recipes": 19
+},
+"waffle": {
+"breakfast": 0.925,
+"breakfast_recipes": 43,
+"meal_recipes": 15
+},
+"walnut": {
+"breakfast": 0.762,
+"breakfast_recipes": 1135,
+"meal_recipes": 1529
+},
+"walnut_oil": {
+"breakfast": 0.367,
+"breakfast_recipes": 16,
+"meal_recipes": 119
+},
+"wasabi": {
+"breakfast": 0.372,
+"breakfast_recipes": 21,
+"meal_recipes": 153
+},
+"water": {
+"breakfast": 0.456,
+"breakfast_recipes": 4217,
+"meal_recipes": 21694
+},
+"water_chestnut": {
+"breakfast": 0.307,
+"breakfast_recipes": 46,
+"meal_recipes": 448
+},
+"watercress": {
+"breakfast": 0.428,
+"breakfast_recipes": 34,
+"meal_recipes": 196
+},
+"watermelon": {
+"breakfast": 0.709,
+"breakfast_recipes": 66,
+"meal_recipes": 117
+},
+"wheat": {
+"breakfast": 0.466,
+"breakfast_recipes": 124,
+"meal_recipes": 614
+},
+"wheat_germ": {
+"breakfast": 0.9,
+"breakfast_recipes": 233,
+"meal_recipes": 112
+},
+"whey": {
+"breakfast": 0.911,
+"breakfast_recipes": 26,
+"meal_recipes": 11
+},
+"whipped_topping": {
+"breakfast": 0.81,
+"breakfast_recipes": 93,
+"meal_recipes": 94
+},
+"whiskey": {
+"breakfast": 0.527,
+"breakfast_recipes": 33,
+"meal_recipes": 128
+},
+"white_bean": {
+"breakfast": 0.174,
+"breakfast_recipes": 13,
+"meal_recipes": 267
+},
+"white_chocolate": {
+"breakfast": 0.852,
+"breakfast_recipes": 40,
+"meal_recipes": 30
+},
+"white_pepper": {
+"breakfast": 0.344,
+"breakfast_recipes": 258,
+"meal_recipes": 2128
+},
+"white_soy_sauce": {
+"breakfast": 0.432,
+"breakfast_recipes": 6,
+"meal_recipes": 34
+},
+"white_vinegar": {
+"breakfast": 0.302,
+"breakfast_recipes": 126,
+"meal_recipes": 1258
+},
+"white_wine": {
+"breakfast": 0.199,
+"breakfast_recipes": 131,
+"meal_recipes": 2275
+},
+"white_wine_vinegar": {
+"breakfast": 0.349,
+"breakfast_recipes": 130,
+"meal_recipes": 1045
+},
+"whole_wheat_flour": {
+"breakfast": 0.916,
+"breakfast_recipes": 1002,
+"meal_recipes": 396
+},
+"wild_rice": {
+"breakfast": 0.248,
+"breakfast_recipes": 19,
+"meal_recipes": 248
+},
+"wine": {
+"breakfast": 0.208,
+"breakfast_recipes": 275,
+"meal_recipes": 4512
+},
+"wonton": {
+"breakfast": 0.546,
+"breakfast_recipes": 48,
+"meal_recipes": 172
+},
+"worcestershire_sauce": {
+"breakfast": 0.265,
+"breakfast_recipes": 455,
+"meal_recipes": 5434
+},
+"xanthan_gum": {
+"breakfast": 0.912,
+"breakfast_recipes": 48,
+"meal_recipes": 20
+},
+"yam": {
+"breakfast": 0.165,
+"breakfast_recipes": 9,
+"meal_recipes": 197
+},
+"yeast": {
+"breakfast": 0.832,
+"breakfast_recipes": 839,
+"meal_recipes": 733
+},
+"yogurt": {
+"breakfast": 0.695,
+"breakfast_recipes": 1297,
+"meal_recipes": 2462
+},
+"zucchini": {
+"breakfast": 0.363,
+"breakfast_recipes": 460,
+"meal_recipes": 3482
+}
+}
+}

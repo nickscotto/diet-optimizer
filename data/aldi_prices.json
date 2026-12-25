@@ -698,5 +698,19 @@
   "pack_g": 453.6,
   "mode": "lb",
   "date": "2026-10-27"
+ },
+ "chia seeds": {
+  "title": "Simply Nature Chia Seeds 12 oz",
+  "price": 4.29,
+  "pack_g": 340.2,
+  "mode": "pack",
+  "date": "2026-12-24"
+ },
+ "flaxseed": {
+  "title": "Simply Nature Milled Flax Seeds 16 oz",
+  "price": 3.85,
+  "pack_g": 453.6,
+  "mode": "pack",
+  "date": "2026-12-24"
  }
 }

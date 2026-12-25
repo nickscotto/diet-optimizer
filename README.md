@@ -152,12 +152,21 @@ plan is tightly restricted (vegan and low FODMAP, for example) there may be litt
 ## Epicure
 
 `epicure.py` runs the epicure-mcp engine in process (vendored, so no server, network or rate limit). It supplies:
-pair bans (cosine under 0.075), breakfast-versus-dinner fit (cluster labels), food groups, the vegan and vegetarian
+pair bans (cosine under 0.075), breakfast-versus-dinner fit for foods Food.com doesn't cover (cluster labels), food groups, the vegan and vegetarian
 tags that filter seasonings, a cuisine for each lunch and dinner (the 8 cuisine directions, by calories; a meal is
 named only when one clearly leads), seasonings scored on meal fit plus fit to that cuisine, and nearest-food
 swap suggestions when a food you liked is left out ("Closest swaps in this plan's pool"). Ultra-processed foods
 (NOVA 3-4) cost slightly more in the solver, as a tie-breaker. After updating the vendored commit, check that every
 `epicure:` name in `config.yaml` and `data/catalog.json` still resolves.
+
+## Breakfast fit (Food.com)
+
+`data/meal_fit.json` scores each Epicure ingredient by how often it is in breakfast or brunch recipes against lunch,
+main-dish, side, salad and soup recipes, from the user tags on Food.com's 231,637 recipes ("Food.com Recipes and
+Interactions", Majumder et al. 2019, [Kaggle](https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions)).
+0.5 = as common at breakfast as at lunch and dinner. `roles.py` uses it for meal fit, and a food under 0.4 (broccoli,
+rice, lentils, kale) never goes in breakfast. To rebuild, download the dataset and run
+`python build_meal_fit.py path/to/RAW_recipes.csv` (the CSV stays out of the repo).
 
 ## Meal comfort rules
 
@@ -190,7 +199,8 @@ steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values
 | `docs/index.html`, `docs/config.js` | The page (also what GitHub Pages serves) and the server address it calls |
 | `planner.py` | The solver: foods, portions, meals, clash rules, speed-ups |
 | `optimize.py` | Targets from your stats, body fat from waist, command-line plan |
-| `roles.py` | Food roles and which meals suit each, from Epicure |
+| `roles.py` | Food roles and which meals suit each, from Food.com tags and Epicure |
+| `build_meal_fit.py` | Builds `data/meal_fit.json` from Food.com recipe tags |
 | `epicure.py` | Epicure adapter: pairing scores, sweet/savory, cuisines, NOVA, vegan tags, seasonings, nearest foods |
 | `third_party/epicure_mcp/`, `vendor_epicure.py` | The vendored [epicure-mcp](https://github.com/KAIKAKU-AI/epicure-mcp) engine and data (MIT, pinned commit); the script re-fetches it |
 | `meals.py` | Turns the solution into breakfast, lunch and dinner |

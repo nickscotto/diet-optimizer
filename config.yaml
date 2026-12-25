@@ -108,7 +108,7 @@ foods:
      epicure: beef, contains: [meat]}
   - {name: Salmon, query: "Fish, salmon, Atlantic, farmed, cooked, dry heat", serving_g: 85, label: "3 oz cooked", max_servings: 2,
      epicure: salmon, contains: [fish]}
-  - {name: Extra firm tofu, query: "Tofu, extra firm, prepared with nigari", serving_g: 85, label: "3 oz", max_servings: 3,
+  - {name: Extra firm tofu, query: "Tofu, extra firm, prepared with nigari", serving_g: 85, label: "3 oz", max_servings: 4,
      epicure: tofu, contains: [soy]}
   - {name: Lentils, query: "Lentils, mature seeds, cooked, boiled, without salt", serving_g: 99, label: "1/2 cup cooked", max_servings: 3,
      epicure: lentil, contains: []}
@@ -189,6 +189,11 @@ foods:
      epicure: peanut_butter, contains: [peanut]}
   - {name: Pumpkin seeds, query: "Seeds, pumpkin and squash seed kernels, dried", serving_g: 28, label: "1 oz", max_servings: 1,
      epicure: pumpkin_seed, contains: []}
+  # Low FODMAP at 24 g chia and 15 g flaxseed per sitting (fodmap.py); Simply Nature chia and milled flax at Aldi
+  - {name: Chia seeds, fdc_id: 170554, query: "Seeds, chia seeds, dried", serving_g: 12, label: "1 tbsp", max_servings: 4,
+     epicure: chia_seed, contains: []}
+  - {name: Milled flaxseed, fdc_id: 169414, query: "Seeds, flaxseed", serving_g: 7, label: "1 tbsp ground", max_servings: 4,
+     epicure: flaxseed, contains: []}
   - {name: Olive oil, query: "Oil, olive, salad or cooking", serving_g: 13.5, label: "1 tbsp", max_servings: 2,
      epicure: olive_oil, contains: []}
   # Seasoning — the USDA foods above are mostly unsalted, so this is how the
@@ -197,7 +202,7 @@ foods:
     custom: true
     serving_g: 1.5
     label: "1/4 tsp"
-    max_servings: 3
+    max_servings: 5         # up to 1 1/4 tsp: enough to reach the sodium goal when the other foods are unsalted
     per_serving: {sodium: 575}
     epicure: salt
     seasoning: true       # spread across meals instead of grouped into one
