@@ -1,5 +1,7 @@
 # Diet Optimizer: fat loss + muscle gain
 
+**Live site: https://nickscotto.github.io/diet-optimizer/**
+
 Designs a day of eating (breakfast, lunch, dinner) from Aldi foods, using USDA
 FoodData Central nutrient data. You give it your stats, diet and the foods you
 like. It returns portions that hit your nutrient targets.
@@ -20,8 +22,12 @@ like. It returns portions that hit your nutrient targets.
 6. **Contaminants.** Mercury, cadmium, lead and inorganic arsenic. A soft
    penalty rises as a plan uses more of a daily safety limit (see below).
 
-Targets are soft, so you always get the best plan available, with each
-nutrient marked ok, below goal, LOW or HIGH.
+Most targets are soft, so you get the best plan available, with each
+nutrient marked ok, below goal, LOW or HIGH. Four are hard: calories,
+protein, iron and B12 always land inside their min..max (B12 has no upper
+limit, so only its minimum). If no plan can do that with your settings, you
+get an error instead of a plan, usually from vegan or vegetarian with Low
+FODMAP, which leaves too little B12 or protein.
 
 ## Setup and run
 
@@ -53,7 +59,15 @@ The command-line version still works: `python fetch_foods.py` then
 - **Pairing.** Two foods never share a meal if the Epicure recipe data scores
   them below 0.075 (oats and mushroom, for example). `roles.py` decides each
   food's role and which meals fit it, using the
-  [Epicure](https://huggingface.co/Kaikaku/epicure-cooc) embeddings.
+  [Epicure-Cooc](https://huggingface.co/Kaikaku/epicure-cooc) embeddings.
+- **Cooking effort.** Each food is graded by the Aldi product the grocery list
+  buys for it (`effort.py`): no cooking, quick (about 20 minutes), 30-60
+  minutes, or 1 hour+ (a turkey breast roast, beef roasts, dried beans from
+  scratch). Tick **Easy cooking** to leave out 1 hour+ foods and use 30-60
+  minute ones only when they help a lot. Foods you add yourself are always
+  kept. Each meal item shows its grade. The API also takes
+  `cooking: "minimal"`, which cooks only where no-cook foods can't meet the
+  targets.
 - **Liked foods.** Foods you add with the heart are a small tie-breaker only.
   Nutrient targets come first, so a liked food is left out if using it would
   cost coverage. The notes say which ones were left out.
@@ -201,6 +215,7 @@ steps. Vegan plans always show omega-3, calcium and B12 notes, since USDA values
 | `optimize.py` | Targets from your stats, body fat from waist, command-line plan |
 | `roles.py` | Food roles and which meals suit each, from Food.com tags and Epicure |
 | `build_meal_fit.py` | Builds `data/meal_fit.json` from Food.com recipe tags |
+| `effort.py` | Cooking effort per food, and the Cooking setting |
 | `epicure.py` | Epicure adapter: pairing scores, sweet/savory, cuisines, NOVA, vegan tags, seasonings, nearest foods |
 | `third_party/epicure_mcp/`, `vendor_epicure.py` | The vendored [epicure-mcp](https://github.com/KAIKAKU-AI/epicure-mcp) engine and data (MIT, pinned commit); the script re-fetches it |
 | `meals.py` | Turns the solution into breakfast, lunch and dinner |

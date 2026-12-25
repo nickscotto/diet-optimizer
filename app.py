@@ -32,6 +32,7 @@ import aminos
 import catalog
 import contaminants
 import dii
+import effort
 import epicure
 import meals
 import optimize
@@ -100,6 +101,7 @@ class PlanRequest(BaseModel):
     low_fodmap: bool = False                                # only foods rated low FODMAP, with daily caps
     anti_inflammatory: bool = False                         # also push the Dietary Inflammatory Index down (dii.py)
     supplements: bool = False                               # takes B12 and vitamin D: the plan doesn't chase them from food
+    cooking: Literal["any", "easy", "minimal"] = "any"      # how much cooking the plan may ask for (effort.py); the page's Easy cooking box sends "easy"
     days: int = Field(default=4, ge=1, le=14)               # how many days the grocery basket covers
 
 
@@ -178,13 +180,26 @@ def solve_with_liked(foods, liked, targets, step, anti=False):
     """Solve once with liked foods as a mild preference. Nutrient targets come first, so a liked food the
     plan can do without is left out, and the notes say so."""
     limit = min(25, 8 + 1.5 * len(liked))
+    notes, misses = [], []
     try:
         alloc, totals = planner.solve_day(foods, targets, step, time_limit=limit, anti=anti)
-    except RuntimeError as e:
-        raise HTTPException(422, str(e))
+    except RuntimeError:
+        # No plan fits every range with these settings. Build the closest one and say what is off, rather than refuse.
+        try:
+            alloc, totals, misses = planner.solve_best_effort(foods, targets, step, time_limit=limit, anti=anti)
+        except RuntimeError:
+            raise HTTPException(422, "Couldn't build a plan with these settings. Try removing an Avoid filter, "
+                                     "Low FODMAP, Easy cooking or a food you added.")
+    for k, d in misses:
+        t = targets[k]
+        name = {"energy": "Calories", "protein": "Protein", "iron": "Iron", "vit_b12": "Vitamin B12"}[k]
+        bound = t["min"] if d < 0 else t["max"]
+        pct = abs(totals[k] - bound) / bound * 100
+        notes.append(f"{name} is {pct:.0f}% {'below its minimum' if d < 0 else 'above its maximum'} with these settings: "
+                     f"no food mix here reaches it." + (" A supplement would cover it." if k in ("iron", "vit_b12") and d < 0 else ""))
     used = {id(f) for f, a in zip(foods, alloc) if a.sum() > 0}
     left_out = [f["name"] for f in liked if id(f) not in used and any(f["allowed"])]
-    notes = [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
+    notes += [f"{', '.join(left_out)} left out: using {'it' if len(left_out) == 1 else 'them'} would have cost "
              f"nutrient coverage or broken a meal's shape."] if left_out else []
     return alloc, totals, notes
 
@@ -344,11 +359,14 @@ def build_plan(req):
         if f["name"] in req.rotate and not f.get("always"):
             f["cost"] = f.get("cost", 1.0) + ROTATE_COST
     roles.annotate(liked + staples_, ep)
+    effort.apply(liked, req.cooking, keep_ids=liked_ids)     # tags only: the user's own foods always stay
+    staples_, _ = effort.apply(staples_, req.cooking)
     core_ids = {v.get("fdc_id") for v in staple_cache().values()}
     pool = catalog.available(excluded, liked_ids | core_ids, {f["name"] for f in cfg["foods"]} | set(req.rotate), staples_)
     if req.low_fodmap:
         pool = fodmap.apply(pool)
     pool = [f for f in pool if aldi.type_of(f) not in hated]
+    pool, _ = effort.apply(pool, req.cooking)
     dii.attach(liked + staples_ + pool)
     extra = catalog.shortlist(pool, targets, req.anti_inflammatory)
     foods = liked + staples_ + extra
@@ -377,12 +395,14 @@ def build_plan(req):
     used = [(f, float(a.sum())) for f, a in zip(foods, alloc) if a.sum() > 0]
     day = meals.build(foods, alloc, req.low_fodmap, req.diet, req.anti_inflammatory)
     by_name = {f["name"]: basket.product(f) for f in foods}
+    effort_of = {f["name"]: f.get("effort_label") for f in foods}
     labelled = {f["name"] for f in foods if f.get("from_label")}
     for m in day["meals"]:
         for it in m["items"]:
-            row = by_name.get(it["name"])
+            row = by_name.get(it.get("key", it["name"]))
             it["product"] = row["title"] if row else None
             it["from_label"] = it["name"] in labelled
+            it["effort"] = effort_of.get(it.get("key", it["name"]))
     grocery = basket.build(foods, alloc, req.days)
     month = basket.build(foods, alloc, 30)
     grocery["month"] = {"total": month["total"], "per_day": round(month["total"] / 30, 2)}
