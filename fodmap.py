@@ -38,6 +38,11 @@ LOW = {
     # grains
     "oats": 45, "brown rice": None, "white rice": None, "quinoa": 155,
     # nuts, seeds, fats
+    # Rice Krispies are Monash certified at 1 1/2 cups, about 40 g; Aldi's Crispy Rice has near-identical ingredients (rice,
+    # sugar, corn syrup, salt, vitamins) but is not certified itself. Lists for plain puffed rice give a stricter 15-17 g.
+    "crispy rice cereal": 40,
+    # plant milk: Monash's almond milk serve is 1 cup (250 ml)
+    "almond milk": 240,
     "almonds": 22, "walnuts": 30, "peanuts": 28, "pecans": 268, "sunflower seeds": 15, "pumpkin seeds": 81,
     "chia seeds": 36, "flaxseed": 16,
     "peanut butter": 32, "almond butter": 10, "olive oil": None, "canola oil": None, "salt": None,

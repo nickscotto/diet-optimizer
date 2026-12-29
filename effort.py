@@ -58,6 +58,7 @@ TYPE_TIER = {
     "black beans": 0, "pinto beans": 0, "kidney beans": 0, "navy beans": 0, "chickpeas": 0,
     "canned tuna": 0, "canned salmon": 0, "sardines": 0, "hummus": 0, "rotisserie chicken": 0,
     "sauerkraut": 0, "protein powder": 0, "whole wheat bread": 0, "breakfast cereal": 0,
+    "crispy rice cereal": 0, "almond milk": 0,
     "lettuce": 0, "spinach": 0, "carrots": 0, "cucumber": 0, "tomatoes": 0, "bell peppers": 0,
     "avocado": 0, "orange juice": 0, "milk": 0, "soy milk": 0, "kefir": 0, "greek yogurt": 0,
     "cottage cheese": 0, "cream cheese": 0, "cheddar": 0, "mozzarella": 0, "swiss cheese": 0, "parmesan": 0,

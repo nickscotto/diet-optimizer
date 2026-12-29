@@ -44,7 +44,7 @@ The command-line version still works: `python fetch_foods.py` then
 
 ## How a plan is built
 
-- **Food pool.** The 41 staples in `config.yaml` plus a shortlist from the
+- **Food pool.** The 45 staples in `config.yaml` plus a shortlist from the
   built-in catalog (`data/catalog.json`, about 400 USDA foods). The shortlist
   keeps the most useful foods per role for your targets.
 - **Aldi only.** Every food must be one Aldi sells (`aldi.py`). See below.

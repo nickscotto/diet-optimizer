@@ -149,6 +149,32 @@ foods:
      epicure: soy_milk, contains: [soy]}
   - {name: Fortified cereal, fdc_id: 173884, query: "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS", serving_g: 28, label: "1 cup (Cheerios)", max_servings: 3,
      epicure: cereal, contains: [gluten]}
+  # Numbers from the Aldi label (vitamins listed only as % Daily Value are converted with the FDA adult values).
+  # Labels carry no amino acids: these are USDA white rice's and almonds' amino acid mix per g protein x the label's protein.
+  # Millville Crispy Rice, 12 oz box, label photo on Open Food Facts 4061462344862, checked 2026-12-28.
+  - name: Crispy Rice cereal
+    custom: true
+    serving_g: 41
+    label: "1 1/2 cups"
+    max_servings: 1
+    per_serving: {energy: 160, protein: 3, fat: 0.5, carbs: 36, fiber: 0, sodium: 240, calcium: 0, iron: 12.6, potassium: 40,
+                  phosphorus: 50, zinc: 5.5, vit_a: 180, vit_c: 9, vit_d: 1.2, thiamin: 0.36, riboflavin: 0.52, niacin: 6.4,
+                  vit_b6: 0.51, folate: 360, vit_b12: 1.44,
+                  his: 74, ile: 135, leu: 262, lys: 86, saa: 134, aaa: 245, thr: 108, trp: 41, val: 188}
+    epicure: cereal
+    contains: []
+  # Friendly Farms Original Unsweetened Almondmilk, 64 fl oz, label as listed on foundataldi.com, checked 2026-12-28.
+  # An older label of the same product lists 451 mg calcium and 2.5 mcg vitamin D; vitamin E is 7.5 mg on both.
+  - name: Almond milk
+    custom: true
+    serving_g: 240
+    label: "1 cup"
+    max_servings: 2
+    per_serving: {energy: 30, protein: 1, fat: 2.5, carbs: 1, fiber: 0.5, sodium: 160, calcium: 390, iron: 0.4, potassium: 35,
+                  vit_a: 90, vit_d: 5, vit_e: 7.5,
+                  his: 25, ile: 36, leu: 70, lys: 27, saa: 18, aaa: 75, thr: 28, trp: 10, val: 40}
+    epicure: almond_milk
+    contains: [tree_nut]
   - {name: Milk 2%, fdc_id: 171267, query: "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D", serving_g: 244, label: "1 cup", max_servings: 2,
      epicure: milk, contains: [dairy]}
 

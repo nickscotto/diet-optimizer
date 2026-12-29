@@ -104,6 +104,7 @@ TYPES = [
     ("eggs", r"^egg, whole$|^eggs?$", "egg"),
     ("milk", r"^(nonfat |lowfat |reduced fat |whole )?milk\b(?!fish)", "milk"),
     ("soy milk", r"^soy ?milk|^soymilk, (original|nonfat|enhanced)", "soy"),
+    ("almond milk", r"^almond ?milk", "almond"),
     ("cheddar", r"^cheddar cheese$", "cheddar"),
     ("mozzarella", r"^mozzarella cheese", "mozzarella"),
     ("swiss cheese", r"^swiss cheese$", None),
@@ -131,6 +132,7 @@ TYPES = [
     ("couscous", r"^couscous", "couscous"),
     ("whole wheat bread", r"^whole wheat bread", "whole wheat bread"),
     ("breakfast cereal", r"^fortified cereal", "cereal"),
+    ("crispy rice cereal", r"^crispy rice cereal", "crispy rice"),
     # --- nuts, seeds, spreads, oil
     ("almonds", r"^almonds$", "almonds"),
     ("walnuts", r"^walnuts", "walnut"),

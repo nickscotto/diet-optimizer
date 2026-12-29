@@ -63,7 +63,7 @@ def classify(f, ep):
 
     if f.get("seasoning"):
         role = "seasoning"
-    elif share(fat, 9) >= FAT_SHARE and share(protein, 4) < PROTEIN_SHARE:
+    elif share(fat, 9) >= FAT_SHARE and share(protein, 4) < PROTEIN_SHARE and per100(kcal) >= 70:   # not almond milk: mostly water
         role = "fat"
     elif per100(protein) >= 7 and share(protein, 4) >= PROTEIN_SHARE:
         role = "protein"

@@ -21,7 +21,7 @@ KINDS = [
     ("hummus", r"hummus"),
     ("legume", r"lentil|bean|chickpea|garbanzo|edamame|\bpeas?\b|cowpea|pigeonpea|dal\b"),
     ("oats", r"\boats?\b|oatmeal"),
-    ("grain", r"\brice\b|quinoa|barley|couscous|bulgur|farro|millet|buckwheat|grits|polenta"),
+    ("grain", r"\brice\b(?! cereal)|quinoa|barley|couscous|bulgur|farro|millet|buckwheat|grits|polenta"),
     ("bread", r"bread|bagel|tortilla|\btoast\b|muffin|\bpita\b"),
     ("cereal", r"cereal|cheerios|granola|muesli"),
     ("potato", r"potato|\byam\b"),

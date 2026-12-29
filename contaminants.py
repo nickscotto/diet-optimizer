@@ -93,6 +93,7 @@ RULES = [
     (r"oil\b|olive", ["Oil, olive", "Oil, vegetable"]),
     (r"oats?\b|oatmeal", ["Oatmeal, plain, quick, cooked"]),
     (r"quinoa", ["Quinoa, cooked"]),
+    (r"rice cereal", ["Cereal, crisped rice"]),
     (r"rice", ["Rice, brown, cooked", "Rice, white, enriched, cooked"]),
     (r"cereal|cheerios|granola", ["Cereal, oat ring", "Cereal, corn flakes"]),
     (r"bread|bagel|tortilla|toast", ["Bread, whole wheat, pre-sliced"]),

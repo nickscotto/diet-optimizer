@@ -113,6 +113,8 @@ def _repair(grams, foods, targets, nutrient_keys):
             delta = -direction                              # too high: take a gram away; too low: add one
             if delta < 0 and grams[i][m] < 2:
                 continue
+            if delta > 0 and foods[i].get("fodmap_g") and grams[i][m] + delta > foods[i]["fodmap_g"]:
+                continue                                    # would pass the low-FODMAP limit for one sitting
             trial = grams.copy(); trial[i][m] += delta
             others = [b for b in _out_of_range(totals_of(trial), targets) if b != (k, direction)]
             if len(others) > len([b for b in bad if b != (k, direction)]):
@@ -479,6 +481,8 @@ def _solve(foods, targets, step, required, max_foods, time_limit, extra, relax=F
 def _family(food):
     """'Almond butter, plain' and 'Almonds' -> 'almond': the food a nut or seed product is made from."""
     name = food["name"].strip().lower()
+    if re.search(r"\bmilk\b", name):       # almond milk goes with almonds
+        return None
     word = re.split(r"[\s,]+", name)[0]
     word = word[:-1] if word.endswith("s") and not word.endswith("ss") else word
     if word not in NUT_WORDS or (word == "pumpkin" and not re.search(r"seed|kernel", name)):   # cooked pumpkin is a vegetable
